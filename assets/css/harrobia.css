@@ -166,7 +166,7 @@ tbody th { width: 28%; background: var(--azul-suave); color: var(--azul-oscuro);
 .pie p { margin: 0; }
 
 .arriba {
-  position: fixed; right: 1.2rem; bottom: 1.2rem; display: grid; place-items: center;
+  position: fixed; right: 1.6rem; bottom: 6.8rem; display: grid; place-items: center;
   width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--azul); color: #fff;
   text-decoration: none; font-size: 1.2rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
 }
@@ -221,7 +221,7 @@ tbody th { width: 28%; background: var(--azul-suave); color: var(--azul-oscuro);
 @media print {
   html { scroll-behavior: auto; }
   body { font-size: 9.6pt; line-height: 1.5; }
-  .barra, .arriba, .copiar, .portada-botones, .menu-movil { display: none !important; }
+  .barra, .arriba, .copiar, .portada-botones, .menu-movil, .asistente { display: none !important; }
   a { color: var(--azul); text-decoration: none; }
 
   .portada {

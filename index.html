@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Merriweather+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/harrobia.css">
+<link rel="stylesheet" href="assets/css/asistente.css">
 </head>
 <body>
 
@@ -335,7 +336,7 @@ systemctl show ollama --property=Environment --no-pager</code></pre>
   <thead><tr><th>Variable</th><th>Valor</th><th>Para qué</th></tr></thead>
   <tbody>
     <tr><td><code>OLLAMA_KEEP_ALIVE</code></td><td>24h</td><td>Mantiene el modelo en la GPU; por defecto se descarga a los 5 minutos y la siguiente pregunta tarda en arrancar</td></tr>
-    <tr><td><code>OLLAMA_CONTEXT_LENGTH</code></td><td>16384</td><td>Por defecto Ollama asigna 4k con menos de 24 GiB de VRAM: muy poco para documentos</td></tr>
+    <tr><td><code>OLLAMA_CONTEXT_LENGTH</code></td><td>16384 (16k)</td><td>Por defecto Ollama asigna 4k con menos de 24 GiB de VRAM: muy poco para documentos</td></tr>
     <tr><td><code>OLLAMA_NUM_PARALLEL</code></td><td>2 (ajustar)</td><td>Peticiones simultáneas por modelo; por defecto 1 en NVIDIA. Cada una suma su contexto</td></tr>
     <tr><td><code>OLLAMA_MAX_LOADED_MODELS</code></td><td>2</td><td>Chat y embeddings cargados a la vez sin expulsarse</td></tr>
     <tr><td><code>OLLAMA_FLASH_ATTENTION</code></td><td>1</td><td>Necesario para comprimir la caché de contexto</td></tr>
@@ -961,5 +962,6 @@ nvidia-smi                                          # GPU</code></pre>
 
 <a class="arriba" href="#inicio" aria-label="Volver arriba">↑</a>
 <script src="assets/js/guia.js"></script>
+<script src="assets/js/asistente.js"></script>
 </body>
 </html>

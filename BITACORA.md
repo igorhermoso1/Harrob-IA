@@ -107,3 +107,12 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 ### 2026-12-04 · Barras de desplazamiento con la identidad del centro
 **Qué:** Barras de desplazamiento en rojo corporativo; el tirador es el cubo rojo del logotipo, girado unos grados.
 **Resultado / comprobación:** Revisado en Chromium (página e índice lateral). Chrome, Edge y Safari muestran el cubo; Firefox solo admite colores y muestra el tirador rojo liso. No afecta al PDF.
+
+### 2026-12-04 · Asistente de la guía
+**Qué:** Asistente integrado en la web: el cubo de Harrobia es la mascota (abajo a la derecha) y abre una ventana de chat con los colores del centro. Busca en todo el texto del manual (por apartados, con sinónimos y raíces en castellano), reconoce los síntomas de la tabla de problemas frecuentes, guarda el avance por fases en el navegador y propone el siguiente paso con su comprobación. Cuando el manual no cubre una pregunta, ofrece búsquedas en la documentación oficial de Ollama y Open WebUI.
+**Animación:** hoja de sprites `assets/img/asistente-sprite.webp` (versión normal; la pixel art se descarta por tamaño de detalle a 76 px). Fila 1 reposo (giro), fila 2 pensando (rojo → azul, ida y vuelta), fila 3 hablando (ondas) mientras aparece la respuesta.
+**Comandos (5):** `/help` palabras clave · `/igor` contacto (ihermoso@harrobia.net) · `/progreso` en qué punto estoy · `/problema` problemas frecuentes · `/buscar` búsqueda directa en el manual.
+**Por qué:** Guiar a quien despliega sin salir de la página. Funciona sin servidor ni modelo (GitHub Pages es estático); no envía nada fuera del navegador.
+**Resultado / comprobación:** `herramientas/pruebas-asistente.js`: 76/76 preguntas de prueba correctas. Estados de la mascota verificados; sin errores en consola; móvil a 390 px sin desbordes; texto del usuario tratado siempre como texto (sin inyección de HTML). Se corrige en el manual el valor de `OLLAMA_CONTEXT_LENGTH` en la tabla (16384).
+**Limitaciones:** No redacta respuestas nuevas: muestra los fragmentos del manual. Algunas preguntas muy cortas («contexto a 16k») priorizan otro apartado y el correcto aparece como sugerencia.
+**Pendiente:** Valorar conectarlo a la API de HarrobIA cuando el servidor esté en marcha.

@@ -1,4 +1,4 @@
-# HarrobIA
+# Harrob-IA
 
 Inteligencia artificial local de **Harrobia Ikastola**: un servidor propio con Ubuntu Server, Ollama, Qwen, Open WebUI y Caddy al que el alumnado y el profesorado acceden desde los equipos del centro, por navegador o por API. Ningún dato sale del centro.
 

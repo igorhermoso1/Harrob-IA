@@ -1,4 +1,4 @@
-# Cuaderno de bitácora · HarrobIA
+# Cuaderno de bitácora · Harrob-IA
 
 Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se decidió, por qué y qué queda pendiente. Las entradas nuevas van **al final** con el formato de la plantilla. Antes de cualquier cambio en el servidor se consulta la última entrada; después del cambio se añade la suya.
 
@@ -6,7 +6,7 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 
 ## Contexto del proyecto (se actualiza cuando cambie)
 
-- **Qué:** HarrobIA, asistente de IA propio de Harrobia Ikastola, 100 % local. Ningún dato de alumnado ni personal sale del centro.
+- **Qué:** Harrob-IA, asistente de IA propio de Harrobia Ikastola, 100 % local. Ningún dato de alumnado ni personal sale del centro.
 - **Para quién:** alumnado y profesorado, desde los equipos del centro, por navegador (chat) y por API (ciclos de informática).
 - **Cómo:** un ordenador dedicado con GPU NVIDIA y Ubuntu Server 24.04 LTS sin escritorio. Pila: Ollama (motor) · Qwen (modelo principal) · bge-m3 (documentos) · Open WebUI (interfaz, cuentas, grupos) · Caddy (HTTPS). Hermes Agent solo para el equipo TIC y fuera del servidor del alumnado.
 - **Requisitos fijos:** SSH solo con claves y desde la red de administración; usuarios solo por HTTPS; Ollama nunca expuesto a la red; sin telemetría ni descargas automáticas; RGPD y LOPDGDD con intervención del DPD; euskera evaluado con datos; dimensionado medido con prueba de carga; copias automáticas y restauración comprobada.
@@ -116,3 +116,15 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 **Resultado / comprobación:** `herramientas/pruebas-asistente.js`: 76/76 preguntas de prueba correctas. Estados de la mascota verificados; sin errores en consola; móvil a 390 px sin desbordes; texto del usuario tratado siempre como texto (sin inyección de HTML). Se corrige en el manual el valor de `OLLAMA_CONTEXT_LENGTH` en la tabla (16384).
 **Limitaciones:** No redacta respuestas nuevas: muestra los fragmentos del manual. Algunas preguntas muy cortas («contexto a 16k») priorizan otro apartado y el correcto aparece como sugerencia.
 **Pendiente:** Valorar conectarlo a la API de HarrobIA cuando el servidor esté en marcha.
+
+### 2026-12-04 · Auditoría de la instalación, nombre Harrob-IA y manual v3.1
+**Qué:** Revisión de todos los pasos de instalación y de los ficheros del servidor contra la documentación oficial. Nombre del servicio: **Harrob-IA**.
+**Hallazgos y correcciones:**
+1. Driver NVIDIA: la documentación de Ubuntu Server indica `sudo ubuntu-drivers install --gpgpu` y, aparte, `nvidia-utils-NNN-server`; sin ese paquete no hay `nvidia-smi` y la comprobación de la Fase 2 fallaría. → Corregido en el manual y en la tabla de problemas.
+2. Personalización: `WEBUI_NAME` pasa a «Harrob-IA» (Open WebUI muestra «Harrob-IA (Open WebUI)», conforme a la licencia). Nuevo modelo `harrob-ia` en Ollama con la instrucción del centro (7.3), base del modelo de la interfaz, con el cubo como imagen de perfil (`assets/img/harrob-ia-avatar.png`). Tabla de qué se puede y qué no se puede personalizar (8.6): el logotipo de Open WebUI no se toca.
+3. Terminal: nuevo comando `servidor/harrobia` (`/usr/local/bin/harrobia`): logotipo del centro en caracteres de color de 24 bits, estado de Ollama, Open WebUI, Caddy, GPU, disco y modelos; `harrobia chat` para conversar con el modelo. El logotipo aparece al entrar por SSH (MOTD). Sin color en la consola física o con `NO_COLOR` (11.5).
+4. Colores del documento: contraste WCAG revisado. Todo cumple AA salvo el azul claro sobre el degradado de la portada (3,8:1) → tono #d4e6f2 (5,2:1).
+5. Resto de pasos (SSH, Ollama, Docker, compose, Caddy, UFW, copias, prueba de carga) sin cambios: coherentes con la documentación ya contrastada.
+**Web:** barra de progreso de lectura, portada con olas animadas, cubos flotantes con paralaje y foco que sigue al ratón, título con brillo, bloques que aparecen al desplazar, números de capítulo con giro. Todo se desactiva con «reducir movimiento» y no afecta al PDF.
+**Resultado / comprobación:** Asistente 80/80; sin errores en consola; móvil sin desbordes; `bash -n` y salida del logotipo revisadas; PDF v3.1 regenerado (31 páginas) y revisado.
+**Pendiente:** Probar `harrobia` y el MOTD en el servidor real; confirmar el número del paquete `nvidia-utils` con la GPU definitiva.

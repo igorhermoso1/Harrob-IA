@@ -1,4 +1,4 @@
-/* HarrobIA · hoja de estilos del manual (web e impresión)
+/* Harrob-IA · hoja de estilos del manual (web e impresión)
    Identidad de harrobia.net: azul #003F7A, azul claro #A1C9E1, rojo del logotipo #D73738,
    tipografías Merriweather (títulos) y Merriweather Sans (texto). */
 
@@ -64,10 +64,10 @@ img { max-width: 100%; height: auto; }
   background: var(--azul-claro); opacity: .25; border-radius: 50% 50% 0 0;
 }
 .portada-logo { display: none; }
-.portada-antetitulo { margin: 0; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; color: var(--azul-claro); }
+.portada-antetitulo { margin: 0; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; color: #d4e6f2; }
 .portada h1 { margin: .3rem 0; font: 900 clamp(2.8rem, 7vw, 4.5rem)/1.05 var(--serif); }
 .portada-subtitulo { margin: 0 auto; max-width: 40rem; font: 400 1.35rem/1.4 var(--serif); }
-.portada-pila { margin: 1.2rem 0 .3rem; color: var(--azul-claro); font-size: .95rem; }
+.portada-pila { margin: 1.2rem 0 .3rem; color: #d4e6f2; font-size: .95rem; }
 .portada-version { margin: 0; font-size: .9rem; opacity: .85; }
 .portada-botones { position: relative; z-index: 1; margin-top: 2rem; display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
 .portada-pie { display: none; }
@@ -193,6 +193,65 @@ tbody th { width: 28%; background: var(--azul-suave); color: var(--azul-oscuro);
   html, .indice, pre { scrollbar-color: var(--rojo) #fbe4e4; }
 }
 
+/* ---------- Efectos (solo pantalla; sin movimiento si el sistema pide reducirlo) ---------- */
+.progreso-lectura {
+  position: absolute; left: 0; bottom: -3px; width: 100%; height: 3px; transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, var(--rojo-oscuro), var(--rojo), #ee6668);
+}
+.portada-cubos, .portada-olas { position: absolute; pointer-events: none; }
+.portada-cubos { inset: 0; }
+.portada-cubos i {
+  position: absolute; left: var(--x); top: var(--y); width: var(--t); height: var(--t); opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,4 35,11.5 20,19 5,11.5' fill='%23ee6668'/%3E%3Cpolygon points='5,11.5 20,19 20,36 5,28.5' fill='%23d73738'/%3E%3Cpolygon points='35,11.5 20,19 20,36 35,28.5' fill='%23a32426'/%3E%3C/svg%3E") center / contain no-repeat;
+  translate: calc(var(--mx, 0) * var(--z)) calc(var(--my, 0) * var(--z));
+  transition: translate .4s ease-out;
+  animation: cubo-flotar var(--d) ease-in-out infinite alternate;
+}
+@keyframes cubo-flotar { from { transform: translateY(0) rotate(-14deg); } to { transform: translateY(-24px) rotate(18deg); } }
+.portada-olas { left: 0; bottom: -1px; width: 100%; height: 90px; }
+.ola { animation: ola-mover 16s linear infinite; }
+.ola-1 { fill: rgba(161, 201, 225, .28); }
+.ola-2 { fill: rgba(255, 255, 255, .14); animation-duration: 11s; animation-direction: reverse; }
+.ola-3 { fill: #fff; animation-duration: 22s; }
+@keyframes ola-mover { to { transform: translateX(-1440px); } }
+.portada::after { display: none; }
+.portada::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--cx, 50%) var(--cy, 40%), rgba(255, 255, 255, .13), transparent 60%);
+}
+.portada > p:not(.portada-pie), .portada > h1, .portada-botones { position: relative; animation: entrar-arriba .9s cubic-bezier(.2, .7, .2, 1) both; }
+.portada-antetitulo { animation-delay: .05s; }
+.portada h1 {
+  background: linear-gradient(100deg, #fff 42%, #ffc9c9 50%, #fff 58%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: entrar-arriba .9s cubic-bezier(.2, .7, .2, 1) .15s both, brillo 7s linear 1.2s infinite;
+}
+.portada-subtitulo { animation-delay: .3s; }
+.portada-pila { animation-delay: .45s; }
+.portada-version { animation-delay: .55s; }
+.portada-botones { animation-delay: .7s; }
+@keyframes entrar-arriba { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes brillo { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.boton { transition: background .15s, color .15s, transform .15s, box-shadow .15s; }
+.boton:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 42, 82, .22); }
+
+/* Aparición al desplazar: el script marca los bloques con .revelar y añade .visible al llegar */
+html.anim .revelar { transition: opacity .7s ease-out, transform .7s cubic-bezier(.2, .7, .2, 1), box-shadow .2s; }
+@media screen { html.anim .revelar:not(.visible) { opacity: 0; transform: translateY(20px); } }
+html.anim h2.visible .num { animation: num-giro .9s cubic-bezier(.2, .7, .2, 1); }
+@keyframes num-giro { from { transform: perspective(300px) rotateY(180deg) scale(.6); } to { transform: none; } }
+pre:hover { box-shadow: 0 10px 26px rgba(0, 42, 82, .28); }
+.aviso-caja:hover { box-shadow: 0 6px 18px rgba(0, 42, 82, .12); }
+tbody tr { transition: background .15s; }
+tbody tr:hover { background: #fdf1f1; }
+.indice a { transition: background .2s, color .2s, border-color .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .portada-cubos i, .ola, .portada > p, .portada > h1, .portada-botones { animation: none !important; }
+  .portada h1 { color: #fff; background: none; }
+  .boton:hover { transform: none; }
+}
+
 /* ---------- Pantallas estrechas ---------- */
 @media (max-width: 960px) {
   .marco { display: block; }
@@ -213,7 +272,7 @@ tbody th { width: 28%; background: var(--azul-suave); color: var(--azul-oscuro);
 @page {
   size: A4;
   margin: 16mm 15mm 18mm;
-  @bottom-left { content: "HarrobIA · Guía de despliegue v3.0"; font: 8pt "Merriweather Sans", sans-serif; color: #666; }
+  @bottom-left { content: "Harrob-IA · Guía de despliegue v3.1"; font: 8pt "Merriweather Sans", sans-serif; color: #666; }
   @bottom-right { content: counter(page); font: 8pt "Merriweather Sans", sans-serif; color: #003f7a; }
 }
 @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
@@ -221,7 +280,11 @@ tbody th { width: 28%; background: var(--azul-suave); color: var(--azul-oscuro);
 @media print {
   html { scroll-behavior: auto; }
   body { font-size: 9.6pt; line-height: 1.5; }
-  .barra, .arriba, .copiar, .portada-botones, .menu-movil, .asistente { display: none !important; }
+  .barra, .arriba, .copiar, .portada-botones, .menu-movil, .asistente, .portada-cubos, .portada-olas { display: none !important; }
+  .portada::after { display: block; }
+  .portada::before { display: none; }
+  .portada > p, .portada > h1 { animation: none !important; }
+  .portada h1 { color: #fff; background: none; }
   a { color: var(--azul); text-decoration: none; }
 
   .portada {

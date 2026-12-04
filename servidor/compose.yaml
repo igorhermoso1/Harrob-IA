@@ -1,4 +1,4 @@
-# HarrobIA · Open WebUI
+# Harrob-IA · Open WebUI
 # Ruta en el servidor: /opt/harrobia/compose.yaml
 # Antes del primer arranque, sustituye el nombre DNS de ejemplo por el real (manual, 8.2).
 # Muchas de estas variables solo se leen en el primer arranque (PersistentConfig);
@@ -15,7 +15,7 @@ services:
       # Red: solo localhost; Caddy es la única puerta de entrada
       HOST: "127.0.0.1"
       PORT: "8080"
-      WEBUI_NAME: "HarrobIA"
+      WEBUI_NAME: "Harrob-IA"
       WEBUI_URL: "https://harrobia.CENTRO.eus"
       CORS_ALLOW_ORIGIN: "https://harrobia.CENTRO.eus"
       WEBUI_SESSION_COOKIE_SECURE: "true"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HarrobIA · prueba de carga contra Ollama (se ejecuta en el propio servidor).
+"""Harrob-IA · prueba de carga contra Ollama (se ejecuta en el propio servidor).
 
 Uso:  harrobia-carga MODELO PETICIONES_SIMULTANEAS
 Ej.:  harrobia-carga qwen3.5:9b 8

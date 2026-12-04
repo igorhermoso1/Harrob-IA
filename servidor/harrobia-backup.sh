@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HarrobIA · copia de seguridad nocturna
+# Harrob-IA · copia de seguridad nocturna
 # Ruta en el servidor: /usr/local/sbin/harrobia-backup.sh (permisos 750, propietario root)
 # Copia lo que no se puede volver a descargar. Los modelos se recuperan con «ollama pull».
 # Copia externa opcional: define NAS_DEST (p. ej. backup@nas.CENTRO.eus:/volume1/harrobia)

@@ -1,4 +1,4 @@
-# HarrobIA · Caddy (ruta en el servidor: /etc/caddy/Caddyfile)
+# Harrob-IA · Caddy (ruta en el servidor: /etc/caddy/Caddyfile)
 # Sustituye harrobia.CENTRO.eus por el nombre DNS interno del servidor.
 
 harrobia.CENTRO.eus {

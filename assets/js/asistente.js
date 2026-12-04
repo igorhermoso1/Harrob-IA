@@ -1,8 +1,8 @@
-// HarrobIA · asistente de la guía.
+// Harrob-IA · asistente de la guía.
 // Funciona íntegramente en el navegador: lee el manual de esta misma página, busca con BM25,
 // resuelve problemas con la tabla del capítulo 19 y guarda el progreso en localStorage.
 // shortcut: sin modelo de lenguaje (GitHub Pages es estático y una clave de API quedaría pública);
-// cuando el servidor HarrobIA esté en marcha, este asistente podría consultarlo por su API.
+// cuando el servidor Harrob-IA esté en marcha, este asistente podría consultarlo por su API.
 (function () {
   'use strict';
 
@@ -248,10 +248,10 @@
     var form = el('form', { class: 'asis-form', onsubmit: function (e) { e.preventDefault(); enviar(entrada.value); } }, [
       entrada, el('button', { type: 'submit', class: 'asis-enviar', 'aria-label': 'Enviar' }, ['➤'])
     ]);
-    panel = el('section', { id: 'asis-panel', class: 'asis-panel', role: 'dialog', 'aria-label': 'Asistente de la guía HarrobIA', hidden: '' }, [
+    panel = el('section', { id: 'asis-panel', class: 'asis-panel', role: 'dialog', 'aria-label': 'Asistente de la guía Harrob-IA', hidden: '' }, [
       el('header', { class: 'asis-cabecera' }, [
         el('span', { class: 'asis-cubo asis-cubo-cab', 'aria-hidden': 'true' }),
-        el('div', {}, [el('strong', { texto: 'Asistente HarrobIA' }), el('span', { class: 'asis-sub', texto: 'Guía de despliegue paso a paso' })]),
+        el('div', {}, [el('strong', { texto: 'Asistente Harrob-IA' }), el('span', { class: 'asis-sub', texto: 'Guía de despliegue paso a paso' })]),
         el('button', { type: 'button', class: 'asis-icono', title: 'Nueva conversación', 'aria-label': 'Nueva conversación', onclick: reiniciar }, ['↺']),
         el('button', { type: 'button', class: 'asis-icono', title: 'Cerrar', 'aria-label': 'Cerrar el asistente', onclick: alternar }, ['✕'])
       ]),
@@ -293,7 +293,7 @@
   function bienvenida() {
     var hechas = leerProgreso().length;
     hablar([
-      el('p', { texto: 'Kaixo! Soy el asistente de la guía HarrobIA. Puedo localizar cualquier paso del manual, ayudarte a resolver problemas y llevar la cuenta de las fases que vas completando.' }),
+      el('p', { texto: 'Kaixo! Soy el asistente de la guía Harrob-IA. Puedo localizar cualquier paso del manual, ayudarte a resolver problemas y llevar la cuenta de las fases que vas completando.' }),
       hechas ? el('p', { texto: 'Llevas ' + hechas + ' de ' + FASES.length + ' fases marcadas como hechas.' }) : null,
       chips([{ t: hechas ? '¿Por dónde sigo?' : '¿Por dónde empiezo?', q: '/progreso' }, { t: 'Tengo un problema', q: '/problema' }, { t: 'Comandos', q: '/help' }])
     ], true);
@@ -421,7 +421,7 @@
         ];
       case 'igor':
         return [
-          el('p', { texto: 'Responsable del proyecto HarrobIA: Igor Hermoso.' }),
+          el('p', { texto: 'Responsable del proyecto Harrob-IA: Igor Hermoso.' }),
           el('p', {}, ['Correo: ', el('a', { href: 'mailto:' + CONTACTO, texto: CONTACTO })]),
           el('p', { class: 'asis-nota', texto: 'Al escribir, indica en qué fase estás y el resultado de la última comprobación.' })
         ];
@@ -498,7 +498,7 @@
       case 'sin-resultado':
         var cerca = r.cerca.map(function (x) { return { t: etiqueta(x.t), accion: function () { mostrarTrozo(x.t); } }; });
         return [
-          el('p', { texto: 'No encuentro esto en la guía. Solo respondo sobre el despliegue de HarrobIA.' }),
+          el('p', { texto: 'No encuentro esto en la guía. Solo respondo sobre el despliegue de Harrob-IA.' }),
           cerca.length ? el('p', { class: 'asis-nota', texto: 'Quizá te sirva alguna de estas secciones:' }) : null,
           cerca.length ? chips(cerca) : null,
           enlacesWeb(r.q)

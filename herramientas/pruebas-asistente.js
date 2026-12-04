@@ -1,4 +1,4 @@
-// HarrobIA · pruebas del asistente. Ejecutar en la consola del navegador con la guía abierta:
+// Harrob-IA · pruebas del asistente. Ejecutar en la consola del navegador con la guía abierta:
 //   fetch('herramientas/pruebas-asistente.js').then(r => r.text()).then(eval)
 // Cada caso: [pregunta, tipo esperado, capítulo esperado (id de sección) o null]
 (function () {
@@ -29,7 +29,8 @@
     ['cómo configuro https con caddy', 'seccion', 'c9'],
     ['cómo abro los puertos del cortafuegos ufw', 'seccion', 'c10'],
     ['cómo creo las cuentas de los alumnos', 'seccion', 'c11'],
-    ['instrucción de sistema del modelo', 'seccion', 'c11'],
+    ['instrucción de sistema del modelo', 'seccion', 'c7'], ['imagen de perfil del modelo', 'seccion', 'c8'],
+    ['logotipo en la terminal', 'seccion', 'c11'], ['nvidia-smi command not found', 'seccion', 'c5'], ['se puede cambiar el logotipo de open webui', 'seccion', 'c8'],
     ['cómo subo documentos del centro', 'seccion', 'c11'],
     ['cómo instalo el certificado por GPO', 'seccion', 'c12'],
     ['chromebook certificado', 'seccion', 'c12'],

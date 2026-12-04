@@ -1,4 +1,4 @@
-"""HarrobIA · ejemplo de uso de la API desde el equipo del alumnado.
+"""Harrob-IA · ejemplo de uso de la API desde el equipo del alumnado.
 
 Requisitos:  pip install openai
 Variables de entorno (no escribas la clave en el código):

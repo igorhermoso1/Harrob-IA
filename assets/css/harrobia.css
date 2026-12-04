@@ -187,7 +187,6 @@ tbody th { width: 28%; background: var(--azul-suave); color: var(--azul-oscuro);
 @media (max-width: 560px) {
   .barra { padding: .4rem .8rem; }
   .barra-logo img { height: 40px; }
-  .barra-acciones .boton-linea[href] { display: none; }
   h2 { font-size: 1.4rem; }
 }
 

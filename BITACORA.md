@@ -99,3 +99,7 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 **Qué:** Se activa GitHub Pages (rama `main`, carpeta raíz).
 **Resultado / comprobación:** https://igorhermoso1.github.io/Harrob-IA/ responde 200; PDF, hoja de estilos, logotipos y script cargan correctamente; sin errores en la consola del navegador.
 **Pendiente:** Confirmar el hardware real y empezar la Fase 1.
+
+### 2026-12-04 · Revisión de estilo de la web y del PDF
+**Qué:** Se retira el botón «Repositorio» de la cabecera. Se reescriben en registro técnico neutro los párrafos con tono coloquial (presentación del manual, leyenda de avisos, alternativas, Fase 9, API, euskera, Hermes).
+**Resultado / comprobación:** PDF regenerado desde la web.

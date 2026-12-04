@@ -18,7 +18,6 @@
   <span class="barra-titulo">HarrobIA · Guía de despliegue</span>
   <nav class="barra-acciones">
     <a class="boton boton-rojo" href="descargas/HarrobIA_Guia_despliegue.pdf" download>Descargar PDF</a>
-    <a class="boton boton-linea" href="https://github.com/igorhermoso1/Harrob-IA">Repositorio</a>
     <button class="boton boton-linea menu-movil" type="button" aria-controls="indice" aria-expanded="false">Índice</button>
   </nav>
 </header>
@@ -74,7 +73,7 @@
 <!-- ================================================================ -->
 <section id="uso">
 <h2>Cómo usar este manual</h2>
-<p>Este manual lleva de la mano a quien vaya a montar HarrobIA, desde un ordenador vacío hasta un servicio que el alumnado y el profesorado usan a diario desde las aulas. Está pensado para leerse de arriba abajo la primera vez y para consultarse por fases después.</p>
+<p>Este documento describe la instalación y puesta en marcha de HarrobIA, desde la preparación del servidor hasta su uso en las aulas. Los capítulos siguen el orden de implantación; una vez instalado el servicio, cada fase puede consultarse por separado.</p>
 <ul>
   <li><strong>Cada fase</strong> tiene los comandos exactos, una <strong>comprobación</strong> que confirma que el paso ha salido bien y los <strong>avisos</strong> que conviene conocer antes de ejecutar. No se pasa a la fase siguiente sin superar la comprobación.</li>
   <li><strong>Dónde se ejecuta cada comando.</strong> Cada bloque lleva una etiqueta: <span class="etiqueta">servidor</span> (sesión SSH en HarrobIA), <span class="etiqueta etiqueta-pc">PC de administración</span> (el ordenador del equipo TIC) o <span class="etiqueta etiqueta-aula">equipo de aula</span>.</li>
@@ -82,10 +81,10 @@
   <li><strong>Ficheros del repositorio.</strong> Los ficheros largos (configuraciones y scripts) no se copian a mano: se descargan del repositorio del proyecto, <a href="https://github.com/igorhermoso1/Harrob-IA">github.com/igorhermoso1/Harrob-IA</a>, donde están revisados. El anexo A los enumera.</li>
   <li><strong>Bitácora.</strong> Toda intervención en el servidor se anota en <a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/BITACORA.md">BITACORA.md</a>: qué se hizo, por qué, cómo se comprobó y qué queda pendiente. Antes de tocar nada, se lee la última entrada.</li>
 </ul>
-<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Así se marcan las verificaciones. Si el resultado no coincide, el capítulo 19 recoge las causas habituales.</div>
-<div class="aviso-caja aviso"><strong>Aviso</strong> Así se marcan los pasos con riesgo de perder acceso, datos o seguridad.</div>
-<div class="aviso-caja nota"><strong>Nota</strong> Así se marcan aclaraciones y alternativas.</div>
-<div class="aviso-caja decision"><strong>Decisión</strong> Así se marcan las decisiones de diseño ya tomadas por el centro.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Verificación que debe superarse antes de continuar. Si el resultado no coincide, consultar el capítulo 19.</div>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Paso con riesgo de pérdida de acceso, de datos o de seguridad.</div>
+<div class="aviso-caja nota"><strong>Nota</strong> Aclaración o alternativa.</div>
+<div class="aviso-caja decision"><strong>Decisión</strong> Decisión de diseño adoptada por el centro.</div>
 </section>
 
 <!-- ================================================================ -->
@@ -134,13 +133,13 @@ Equipo TIC ──► SSH 22 (solo desde la red de administración)
 </table>
 
 <h3>1.3. ¿Y si queríamos una IA sin sistema operativo?</h3>
-<p>Era la idea inicial: dedicar un ordenador entero a la IA, sin nada más. No es posible tal cual, porque todo programa necesita un sistema operativo que gestione la memoria, el disco, la red y la tarjeta gráfica. Lo que sí se consigue es lo que se buscaba: un equipo que <strong>solo</strong> hace de IA, sin escritorio, sin pantalla y gestionado por red. Eso es exactamente un Linux en modo servidor, y es el mismo planteamiento de Proxmox, que por debajo también es un Linux (Debian) sin escritorio.</p>
+<p>El planteamiento inicial era dedicar un ordenador completo a la IA, sin sistema operativo. No es viable: cualquier programa necesita un sistema operativo que gestione memoria, disco, red y tarjeta gráfica. El objetivo se cumple con un equipo dedicado en exclusiva a la IA, sin escritorio ni pantalla y administrado por red, es decir, un Linux en modo servidor. Proxmox sigue el mismo esquema: es un Debian sin escritorio.</p>
 <table>
   <thead><tr><th>Opción</th><th>Cuándo elegirla</th><th>Inconvenientes</th></tr></thead>
   <tbody>
     <tr><td><strong>A. Ubuntu + Ollama + Open WebUI</strong> (elegida)</td><td>Equipo dedicado solo a la IA, hasta unas decenas de peticiones simultáneas moderadas</td><td>Ollama atiende pocas peticiones en paralelo por GPU; hay que dimensionar</td></tr>
-    <tr><td>B. Ubuntu + vLLM + Open WebUI</td><td>Si la prueba de carga de la opción A no da la talla con grupos enteros a la vez</td><td>Más técnica; gestión de modelos menos cómoda; reserva más VRAM</td></tr>
-    <tr><td>C. Proxmox + contenedor LXC con GPU</td><td>Si el mismo equipo debe alojar otros servicios</td><td>Pasar la GPU al contenedor exige configuración extra; no aporta nada si el equipo es solo para IA</td></tr>
+    <tr><td>B. Ubuntu + vLLM + Open WebUI</td><td>Si la opción A no supera la prueba de carga con grupos completos</td><td>Más técnica; gestión de modelos menos cómoda; reserva más VRAM</td></tr>
+    <tr><td>C. Proxmox + contenedor LXC con GPU</td><td>Si el mismo equipo debe alojar otros servicios</td><td>Pasar la GPU al contenedor exige configuración extra; sin ventajas si el equipo se dedica solo a la IA</td></tr>
     <tr><td>D. Otra interfaz (LibreChat, AnythingLLM)</td><td>Si la licencia de marca de Open WebUI (8.6) fuera un problema</td><td>Menos integrada con Ollama; habría que rehacer el capítulo 11</td></tr>
     <tr><td>E. Hermes Agent como interfaz principal</td><td>No recomendada en un centro con menores</td><td>Agente con terminal, archivos y memoria compartida; un único agente para todos</td></tr>
   </tbody>
@@ -181,7 +180,7 @@ Equipo TIC ──► SSH 22 (solo desde la red de administración)
 <div class="aviso-caja nota"><strong>Nota</strong> Los modelos Qwen 3.x pueden «razonar» antes de responder. Mejora las respuestas difíciles pero alarga la espera. Para el uso general del alumnado conviene desactivarlo (11.3) y reservarlo para un modelo de profesorado.</div>
 
 <h3>2.4. Si hay que comprar la tarjeta</h3>
-<p>Orientación por rangos, sin marcas ni precios, que cambian cada mes. Lo que hay que mirar es la VRAM, el consumo y que quepa físicamente en la caja.</p>
+<p>Tabla orientativa por rangos de VRAM. Se omiten marcas y precios por su variación. Antes de comprar se revisan la VRAM, el consumo y las dimensiones de la tarjeta.</p>
 <table>
   <thead><tr><th>Rango</th><th>Ejemplos de clase de tarjeta</th><th>Para qué alcanza</th></tr></thead>
   <tbody>
@@ -271,7 +270,7 @@ sudo timedatectl set-timezone Europe/Madrid
 sudo apt install -y unattended-upgrades curl ca-certificates htop
 sudo dpkg-reconfigure -plow unattended-upgrades     # responde «Sí»
 sudo reboot</code></pre>
-<p>Para no repetir direcciones largas, guarda en tu sesión dos variables que el resto del manual utiliza: la dirección del repositorio y el nombre DNS del servidor (sustituye el valor de <code>DNS</code> por el vuestro).</p>
+<p>Se definen dos variables que utiliza el resto del manual: la dirección del repositorio y el nombre DNS del servidor (sustituye el valor de <code>DNS</code> por el vuestro).</p>
 <pre data-donde="servidor"><code>cat &gt;&gt; ~/.bashrc &lt;&lt;'EOF'
 export R=https://raw.githubusercontent.com/igorhermoso1/Harrob-IA/main
 export DNS=harrobia.CENTRO.eus
@@ -292,7 +291,7 @@ ssh admin@IP_DEL_SERVIDOR          # debe entrar sin pedir contraseña</code></p
 <pre data-donde="servidor"><code>sudo curl -fsSL "$R/servidor/sshd-harrobia.conf" -o /etc/ssh/sshd_config.d/10-harrobia.conf
 sudo sshd -t &amp;&amp; sudo systemctl restart ssh</code></pre>
 <div class="aviso-caja aviso"><strong>Aviso</strong> No cierres la sesión actual hasta comprobar, desde <strong>otra</strong> terminal, que sigues entrando con la clave. Si <code>sshd -t</code> muestra un error, corrígelo antes de reiniciar el servicio.</div>
-<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>sudo sshd -T | grep -i passwordauthentication</code> devuelve <code>passwordauthentication no</code>. El fichero se llama <code>10-…</code> a propósito: se lee antes que el <code>50-cloud-init.conf</code> que crea el instalador y por eso prevalece.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>sudo sshd -T | grep -i passwordauthentication</code> devuelve <code>passwordauthentication no</code>. El prefijo <code>10-</code> hace que el fichero se lea antes que <code>50-cloud-init.conf</code>, creado por el instalador, y que su valor prevalezca.</div>
 </section>
 
 <!-- ================================================================ -->
@@ -460,7 +459,7 @@ sudo systemctl reload caddy</code></pre>
 sudo chown admin: ~/harrobia-raiz.crt
 openssl x509 -in ~/harrobia-raiz.crt -noout -subject -enddate</code></pre>
 <pre data-donde="PC de administración"><code>scp admin@IP_DEL_SERVIDOR:harrobia-raiz.crt .</code></pre>
-<div class="aviso-caja nota"><strong>Nota</strong> En el registro de Caddy puede aparecer un aviso de que no ha podido instalar la raíz en el almacén del sistema. Es normal: el servicio no tiene permisos para ello y no lo necesita. El certificado raíz dura diez años; el del servidor se renueva solo.</div>
+<div class="aviso-caja nota"><strong>Nota</strong> En el registro de Caddy puede aparecer un aviso de que no ha podido instalar la raíz en el almacén del sistema. No afecta al funcionamiento: el servicio carece de permisos para ello y no lo necesita. El certificado raíz dura diez años; el del servidor se renueva solo.</div>
 <table>
   <thead><tr><th>Opción de certificado</th><th>Ventaja</th><th>Inconveniente</th></tr></thead>
   <tbody>
@@ -543,7 +542,7 @@ Tus usuarios son alumnado (a menudo menor de edad) y profesorado de formación p
   <li>En <strong>Parámetros avanzados</strong> del modelo, desactiva el razonamiento (<em>think</em>) si las respuestas tardan demasiado y mide la diferencia con la prueba de carga.</li>
   <li>Para el profesorado se puede crear <strong>«HarrobIA Pro»</strong> (ID <code>harrobia-pro</code>) con razonamiento activado y más contexto, si la VRAM lo permite.</li>
 </ul>
-<div class="aviso-caja nota"><strong>Nota</strong> La instrucción de sistema reduce mucho los usos inadecuados, pero no es un filtro infalible. La supervisión docente y las normas de uso (capítulo 15) siguen siendo necesarias.</div>
+<div class="aviso-caja nota"><strong>Nota</strong> La instrucción de sistema reduce mucho los usos inadecuados, pero no es un filtro infalible. Se mantienen la supervisión docente y las normas de uso (capítulo 15).</div>
 
 <h3>11.4. Documentos del centro (RAG)</h3>
 <ul>
@@ -558,7 +557,7 @@ Tus usuarios son alumnado (a menudo menor de edad) y profesorado de formación p
 <!-- ================================================================ -->
 <section id="c12">
 <h2><span class="num">12</span> Fase 9 · Acceso desde los equipos de aula</h2>
-<p>Esta fase convierte el servidor en un servicio que el alumnado usa desde su puesto sin avisos, sin configuraciones manuales y sin riesgo de que un compañero herede su sesión.</p>
+<p>Esta fase cubre la instalación del certificado en los equipos, el acceso directo al servicio, la gestión de sesiones en equipos compartidos y el acceso por API.</p>
 
 <h3>12.1. Instalar el certificado raíz en los equipos</h3>
 <p>El fichero <code>harrobia-raiz.crt</code> obtenido en 9.2 se instala como <strong>entidad de certificación raíz de confianza</strong>. Elige el método según cómo gestionéis los equipos.</p>
@@ -593,7 +592,7 @@ sudo update-ca-certificates</code></pre>
 <p>En la consola de Google Admin: <strong>Dispositivos › Redes › Certificados</strong>, sube <code>harrobia-raiz.crt</code> en la unidad organizativa del alumnado y marca <strong>«Usar este certificado como autoridad de certificación HTTPS»</strong>.</p>
 
 <h4>Móviles y equipos personales</h4>
-<p>Se puede instalar a mano (Android: Ajustes › Seguridad › Cifrado y credenciales › Instalar certificado CA; iOS: perfil de configuración y activar la confianza en Ajustes › General › Información › Ajustes de confianza de certificados), pero el centro no debería pedir al alumnado que instale certificados en sus dispositivos personales. Si se quiere dar acceso desde ellos, la opción correcta es un certificado reconocido públicamente (9.2, Let's Encrypt con desafío DNS).</p>
+<p>Se puede instalar a mano (Android: Ajustes › Seguridad › Cifrado y credenciales › Instalar certificado CA; iOS: perfil de configuración y activar la confianza en Ajustes › General › Información › Ajustes de confianza de certificados), pero no se recomienda pedir al alumnado que instale certificados en dispositivos personales. Para dar acceso desde ellos se utiliza un certificado reconocido públicamente (9.2, Let's Encrypt con desafío DNS).</p>
 <div class="aviso-caja comprobacion"><strong>Comprobación</strong> En un equipo de aula, <code>https://harrobia.CENTRO.eus</code> abre con el candado y sin avisos en todos los navegadores instalados.</div>
 
 <h3>12.2. Llevar HarrobIA al escritorio del alumnado</h3>
@@ -604,20 +603,20 @@ sudo update-ca-certificates</code></pre>
 </ul>
 
 <h3>12.3. Equipos compartidos: que nadie herede la sesión de otro</h3>
-<p>En un aula, el siguiente alumno se sienta en el mismo puesto. Tres capas de protección:</p>
+<p>En los equipos compartidos se aplican tres medidas para que una sesión no quede abierta al siguiente usuario:</p>
 <ol>
   <li><strong>Sesiones cortas.</strong> El servidor ya caduca las sesiones a las 8 horas (<code>JWT_EXPIRES_IN</code>). Se puede reducir en Panel de administración › Ajustes › General.</li>
-  <li><strong>Navegador que olvida al cerrar.</strong> Por directiva: en Edge, <em>ClearBrowsingDataOnExit</em>; en Chrome, <em>ClearBrowsingDataOnExitList</em> (cookies y datos de sitios). En aulas muy compartidas, el modo invitado forzado (<em>BrowserGuestModeEnforced</em> en Chrome) es la opción más sencilla.</li>
+  <li><strong>Borrado de datos al cerrar el navegador.</strong> Por directiva: en Edge, <em>ClearBrowsingDataOnExit</em>; en Chrome, <em>ClearBrowsingDataOnExitList</em> (cookies y datos de sitios). En aulas muy compartidas, el modo invitado forzado (<em>BrowserGuestModeEnforced</em> en Chrome) es la opción más sencilla.</li>
   <li><strong>Norma de uso.</strong> Al terminar: menú de usuario › <strong>Cerrar sesión</strong>. Se enseña el primer día y se recuerda en las normas del aula.</li>
 </ol>
 <div class="aviso-caja aviso"><strong>Aviso</strong> No guardéis contraseñas de HarrobIA en el navegador de los equipos de aula. Desactivad el gestor de contraseñas por directiva (<em>PasswordManagerEnabled</em> = desactivado) en esas unidades organizativas.</div>
 
 <h3>12.4. Programar contra HarrobIA (API)</h3>
-<p>El alumnado de los ciclos de informática puede usar HarrobIA desde sus programas, igual que usaría un servicio comercial, pero sin que nada salga del centro. Open WebUI ofrece una API compatible con la de OpenAI, protegida por la misma puerta HTTPS y por una clave personal.</p>
+<p>El alumnado de los ciclos de informática puede acceder a HarrobIA desde sus programas. Los datos no salen del centro. Open WebUI ofrece una API compatible con la de OpenAI, protegida por la misma puerta HTTPS y por una clave personal.</p>
 <h4>Activación (equipo TIC)</h4>
 <ol>
   <li>Añade al alumnado correspondiente al grupo <strong>API-Programación</strong> y activa en ese grupo el permiso <strong>Claves API</strong>.</li>
-  <li>Opcional, recomendado: en <strong>Panel de administración › Ajustes › General</strong>, activa la restricción de rutas para claves API y permite solo <code>/api/models</code> y <code>/api/chat/completions</code>. Así una clave filtrada no sirve para nada más que preguntar.</li>
+  <li>Opcional, recomendado: en <strong>Panel de administración › Ajustes › General</strong>, activa la restricción de rutas para claves API y permite solo <code>/api/models</code> y <code>/api/chat/completions</code>. De este modo, una clave comprometida solo permite consultar modelos y enviar preguntas.</li>
 </ol>
 <h4>Uso (alumnado)</h4>
 <ol>
@@ -738,7 +737,7 @@ harrobia-carga qwen3.8:27b 8</code></pre>
     <tr><td>Qwen 3.x</td><td>Alibaba</td><td>Modelo principal; mejor en razonamiento general y herramientas</td></tr>
   </tbody>
 </table>
-<p>Para orientarse, el proyecto EvalEU (<a href="https://itzune.eus/evaleu">itzune.eus/evaleu</a>) publica una clasificación de modelos locales en euskera que incluye Latxa, Kimu, Qwen y Gemma. Conviene consultarla el día de la prueba porque cambia con cada modelo nuevo.</p>
+<p>Como referencia, el proyecto EvalEU (<a href="https://itzune.eus/evaleu">itzune.eus/evaleu</a>) publica una clasificación de modelos locales en euskera que incluye Latxa, Kimu, Qwen y Gemma. Se consulta el día de la prueba, ya que se actualiza con cada modelo nuevo.</p>
 
 <h3>16.1. Importar un modelo GGUF a Ollama</h3>
 <pre data-donde="servidor"><code># Directamente desde Hugging Face (sustituye usuario, repositorio y cuantización):
@@ -761,7 +760,7 @@ ollama run latxa-8b</code></pre>
 <!-- ================================================================ -->
 <section id="c17">
 <h2><span class="num">17</span> Hermes Agent (opcional, solo equipo TIC)</h2>
-<p>Hermes Agent es un agente autónomo de código abierto de Nous Research. No es un modelo: usa Ollama como motor. A diferencia de un chat, ejecuta comandos, lee y escribe archivos, navega y guarda memoria entre sesiones. Es útil para tareas de administración, pero no para el alumnado.</p>
+<p>Hermes Agent es un agente autónomo de código abierto de Nous Research. No es un modelo: usa Ollama como motor. A diferencia de un chat, ejecuta comandos, lee y escribe archivos, navega y guarda memoria entre sesiones. Su uso se limita a tareas de administración del equipo TIC.</p>
 
 <h3>17.1. Por qué no en el servidor del alumnado</h3>
 <ul>
@@ -773,7 +772,7 @@ ollama run latxa-8b</code></pre>
 <div class="aviso-caja decision"><strong>Decisión</strong> Hermes se instala en un PC del equipo TIC y usa el Ollama de HarrobIA a través de un túnel SSH. Ollama sigue cerrado a la red, el agente no corre en el servidor del alumnado y se usa fuera del horario lectivo o cuando la VRAM lo permita.</div>
 
 <h3>17.2. En el servidor: variante con 64k de contexto</h3>
-<p>Así el alumnado conserva 16k y solo Hermes usa 64k (los clientes compatibles con OpenAI no pueden fijar el contexto por petición, por eso se crea una variante):</p>
+<p>El modelo del alumnado mantiene 16k de contexto y solo Hermes utiliza 64k (los clientes compatibles con OpenAI no pueden fijar el contexto por petición, por eso se crea una variante):</p>
 <pre data-donde="servidor"><code>printf 'FROM qwen3.8:27b\nPARAMETER num_ctx 65536\n' &gt; /tmp/Modelfile-hermes
 ollama create qwen3.8-hermes -f /tmp/Modelfile-hermes</code></pre>
 

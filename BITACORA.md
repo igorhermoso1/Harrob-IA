@@ -93,4 +93,9 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 ### 2026-12-04 · Plataforma web y repositorio
 **Qué:** Se crea en `github.com/igorhermoso1/Harrob-IA` la plataforma web del manual (HTML/CSS con la identidad de harrobia.net: azul #003F7A, azul claro #A1C9E1, rojo del logotipo #D73738, tipografías Merriweather y Merriweather Sans), el PDF descargable, los ficheros de configuración del servidor y de los clientes, y esta bitácora.
 **Resultado / comprobación:** PDF generado desde la propia web; enlaces y descargas revisados en local.
-**Pendiente:** Activar GitHub Pages en *Settings → Pages → Deploy from a branch → main / (root)*.
+**Pendiente:** ~~Activar GitHub Pages~~ (hecho, ver entrada siguiente).
+
+### 2026-12-04 · Publicación en GitHub Pages
+**Qué:** Se activa GitHub Pages (rama `main`, carpeta raíz).
+**Resultado / comprobación:** https://igorhermoso1.github.io/Harrob-IA/ responde 200; PDF, hoja de estilos, logotipos y script cargan correctamente; sin errores en la consola del navegador.
+**Pendiente:** Confirmar el hardware real y empezar la Fase 1.

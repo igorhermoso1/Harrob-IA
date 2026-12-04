@@ -272,7 +272,7 @@ tbody tr:hover { background: #fdf1f1; }
 @page {
   size: A4;
   margin: 16mm 15mm 18mm;
-  @bottom-left { content: "Harrob-IA · Guía de despliegue v3.1"; font: 8pt "Merriweather Sans", sans-serif; color: #666; }
+  @bottom-left { content: "Harrob-IA · Guía de despliegue v3.2"; font: 8pt "Merriweather Sans", sans-serif; color: #666; }
   @bottom-right { content: counter(page); font: 8pt "Merriweather Sans", sans-serif; color: #003f7a; }
 }
 @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }

@@ -36,7 +36,7 @@
   <h1>Harrob-IA</h1>
   <p class="portada-subtitulo">Guía de despliegue de la inteligencia artificial local del centro</p>
   <p class="portada-pila">Ubuntu Server 24.04 LTS · Ollama · Qwen · Open WebUI · Caddy · Hermes Agent (opcional)</p>
-  <p class="portada-version">Versión 3.1 · 4 de diciembre de 2026</p>
+  <p class="portada-version">Versión 3.2 · 4 de diciembre de 2026</p>
   <div class="portada-botones">
     <a class="boton boton-rojo" href="descargas/HarrobIA_Guia_despliegue.pdf" download>Descargar la guía en PDF</a>
     <a class="boton boton-claro" href="#c1">Empezar a leer</a>
@@ -172,6 +172,7 @@ Equipo TIC ──► SSH 22 (solo desde la red de administración)
 <table>
   <thead><tr><th>VRAM</th><th>Modelo sugerido</th><th>Ocupa</th><th>Punto de partida</th></tr></thead>
   <tbody>
+    <tr><td>6 GB</td><td>qwen3.5:4b</td><td>3,3 GB</td><td>Contexto 8k, 1 en paralelo: solo pruebas o un piloto muy pequeño</td></tr>
     <tr><td>8 GB</td><td>qwen3.5:4b</td><td>3,3 GB</td><td>Contexto 16k, 2 en paralelo</td></tr>
     <tr><td>12 GB</td><td>qwen3.5:9b</td><td>6,6 GB</td><td>Contexto 16k, 2 en paralelo</td></tr>
     <tr><td>16 GB</td><td>qwen3.5:9b</td><td>6,6 GB</td><td>Contexto 16k, 4 en paralelo</td></tr>
@@ -218,6 +219,7 @@ Equipo TIC ──► SSH 22 (solo desde la red de administración)
     <tr><td>Destino de la copia externa</td><td>NAS del centro</td><td>Equipo TIC</td></tr>
     <tr><td>Cómo se distribuyen certificados</td><td>GPO de dominio, Google Admin, a mano</td><td>Equipo TIC</td></tr>
     <tr><td>Contacto del DPD</td><td>—</td><td>Dirección</td></tr>
+    <tr><td><code>MODELO</code></td><td>qwen3.8:27b</td><td>Equipo TIC, con la VRAM <strong>medida</strong> con <code>nvidia-smi</code> en el propio servidor (tabla 2.2), nunca con la que figura en la factura o en la ficha</td></tr>
   </tbody>
 </table>
 
@@ -228,7 +230,23 @@ Equipo TIC ──► SSH 22 (solo desde la red de administración)
   <li>El PC de administración con cliente SSH (en Windows 10/11 ya viene incluido en PowerShell).</li>
 </ul>
 
-<h3>3.3. Ruta de implantación</h3>
+<h3 data-resumen>3.3. Errores previstos</h3>
+<p>Instalaciones parecidas de Ollama, Qwen y Hermes han tropezado con estos problemas. Cada uno tiene su prevención en la fase correspondiente:</p>
+<table>
+  <thead><tr><th>Qué puede pasar</th><th>Cómo se evita</th><th>Dónde</th></tr></thead>
+  <tbody>
+    <tr><td>Dimensionar con un dato de hardware supuesto: el modelo no cabe y Ollama da error de memoria al cargarlo</td><td>Medir la VRAM real con <code>nvidia-smi</code> y fijar <code>MODELO</code> antes de descargar nada</td><td>7.1</td></tr>
+    <tr><td>Tarjeta de generación antigua (GTX 9xx o 10xx) que Ollama no usa</td><td>Driver 570 o posterior</td><td>5</td></tr>
+    <tr><td>Modelos duplicados al cambiar la carpeta de modelos: el disco se llena</td><td>Fijar la carpeta antes de la primera descarga o mover los ficheros existentes</td><td>6.2</td></tr>
+    <tr><td>Modelos descargados «para probar» que nadie borra</td><td><code>ollama rm</code> y revisión mensual</td><td>7.1 y 18</td></tr>
+    <tr><td>Uso por error de un modelo en la nube de Ollama: las preguntas saldrían del centro</td><td><code>OLLAMA_NO_CLOUD=1</code> y no iniciar sesión en ollama.com</td><td>6.2</td></tr>
+    <tr><td>Contexto que no cabe en la GPU: reparto CPU/GPU y respuestas lentas</td><td><code>ollama ps</code> debe mostrar 100 % GPU</td><td>7.1 y 14</td></tr>
+    <tr><td>Agente con el contexto mal declarado: «olvida» el encargo a mitad</td><td>Declarar en Hermes el mismo contexto que en Ollama</td><td>17.3</td></tr>
+    <tr><td>Agentes o instaladores ejecutados como administrador</td><td>Usuario normal, sin <code>sudo</code> ni PowerShell de administrador</td><td>17.3</td></tr>
+  </tbody>
+</table>
+
+<h3>3.4. Ruta de implantación</h3>
 <table>
   <thead><tr><th>Fase</th><th>Contenido</th><th>Capítulo</th><th>Tiempo orientativo</th></tr></thead>
   <tbody>
@@ -319,6 +337,7 @@ sudo reboot</code></pre>
   <li><strong>Secure Boot activo:</strong> el módulo pide registrar una clave MOK al reiniciar. Desactiva Secure Boot o completa el registro en la pantalla azul del arranque (necesita monitor una vez).</li>
   <li><strong>«Driver/library version mismatch»:</strong> suele aparecer tras una actualización automática del driver. Se resuelve reiniciando.</li>
   <li><strong>GPU muy reciente:</strong> las generaciones nuevas requieren la variante <code>-open</code> del driver; <code>ubuntu-drivers</code> la elige sola. Compruébalo con <code>ubuntu-drivers list --gpgpu</code>.</li>
+  <li><strong>Tarjeta GTX 9xx o 10xx:</strong> Ollama exige el driver 570 o posterior para las arquitecturas 5.0 a 6.2. Comprueba la versión en la cabecera de <code>nvidia-smi</code>.</li>
   <li><strong>«nvidia-smi: command not found»:</strong> falta el paquete <code>nvidia-utils-NNN-server</code> del paso anterior.</li>
 </ul>
 <div class="aviso-caja nota"><strong>Nota</strong> Las actualizaciones automáticas pueden instalar un driver nuevo que no se activa hasta reiniciar. El reinicio se hace en la ventana de mantenimiento semanal (capítulo 18).</div>
@@ -351,14 +370,20 @@ systemctl show ollama --property=Environment --no-pager</code></pre>
     <tr><td><code>OLLAMA_MAX_LOADED_MODELS</code></td><td>2</td><td>Chat y embeddings cargados a la vez sin expulsarse</td></tr>
     <tr><td><code>OLLAMA_FLASH_ATTENTION</code></td><td>1</td><td>Necesario para comprimir la caché de contexto</td></tr>
     <tr><td><code>OLLAMA_KV_CACHE_TYPE</code></td><td>q8_0</td><td>La caché del contexto ocupa la mitad que en f16 con pérdida mínima</td></tr>
+    <tr><td><code>OLLAMA_NO_CLOUD</code></td><td>1</td><td>Desactiva los modelos en la nube de Ollama (los que acaban en <code>:cloud</code>): ninguna pregunta puede salir del servidor por error</td></tr>
   </tbody>
 </table>
 <div class="aviso-caja aviso"><strong>Aviso</strong> No añadas nunca <code>OLLAMA_HOST=0.0.0.0</code>. Ollama escucha por defecto solo en 127.0.0.1:11434 y no tiene autenticación: abierto a la red, cualquiera podría usar o borrar modelos saltándose Open WebUI.</div>
-<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>ss -tlnp | grep 11434</code> muestra <code>127.0.0.1:11434</code> (nunca <code>0.0.0.0</code> ni <code>*</code>).</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>ss -tlnp | grep 11434</code> muestra <code>127.0.0.1:11434</code> (nunca <code>0.0.0.0</code> ni <code>*</code>) y <code>journalctl -u ollama | grep -i "cloud disabled"</code> muestra <code>true</code>. En el servidor no se ejecuta nunca <code>ollama signin</code>.</div>
 <h4>Modelos en otro disco (opcional)</h4>
+<p>Se decide <strong>antes</strong> de la Fase 4. Ollama no mueve los modelos ya descargados al cambiar de carpeta: se quedarían ocupando espacio en <code>/usr/share/ollama/.ollama/models</code>.</p>
 <pre data-donde="servidor"><code>sudo mkdir -p /srv/ollama-models &amp;&amp; sudo chown -R ollama:ollama /srv/ollama-models
 sudo sed -i 's|^# Environment="OLLAMA_MODELS|Environment="OLLAMA_MODELS|' /etc/systemd/system/ollama.service.d/harrobia.conf
 sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</code></pre>
+<p>Si ya había modelos descargados, se mueven con el servicio parado (solo <code>blobs</code> y <code>manifests</code>: el resto de <code>.ollama</code> guarda las claves de la instalación):</p>
+<pre data-donde="servidor"><code>sudo systemctl stop ollama
+sudo mv /usr/share/ollama/.ollama/models/blobs /usr/share/ollama/.ollama/models/manifests /srv/ollama-models/
+sudo systemctl start ollama &amp;&amp; ollama list</code></pre>
 </section>
 
 <!-- ================================================================ -->
@@ -366,14 +391,19 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</code></pr
 <h2><span class="num">7</span> Fase 4 · Modelos</h2>
 
 <h3>7.1. Modelo de chat</h3>
-<p>Elige el modelo según la tabla 2.2. Ejemplo para una tarjeta de 24 GB:</p>
-<pre data-donde="servidor"><code>ollama pull qwen3.8:27b
-ollama run qwen3.8:27b --verbose
+<p>El modelo se elige con la VRAM que mide el propio servidor, no con la que figura en la ficha del equipo. Se guarda en la variable <code>MODELO</code>, que usan el resto de comandos del manual:</p>
+<pre data-donde="servidor"><code>nvidia-smi --query-gpu=name,memory.total --format=csv   # VRAM real: elige en la tabla 2.2
+echo 'export MODELO=qwen3.8:27b' &gt;&gt; ~/.bashrc           # sustituye por el modelo elegido
+source ~/.bashrc
+ollama pull "$MODELO"
+ollama show "$MODELO"                # en Capabilities: completion y tools
+ollama run "$MODELO" --verbose
 &gt;&gt;&gt; Azaldu labur zer den fotosintesia.
 &gt;&gt;&gt; /bye
 ollama ps</code></pre>
-<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>ollama ps</code> muestra <code>100% GPU</code> en la columna PROCESSOR. Si aparece un reparto CPU/GPU, el modelo o el contexto no caben: baja de modelo, de contexto o de <code>OLLAMA_NUM_PARALLEL</code>.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>ollama show</code> incluye <code>tools</code> (la API y los agentes lo necesitan) y <code>ollama ps</code> muestra <code>100% GPU</code> en la columna PROCESSOR. Si aparece un reparto CPU/GPU, el modelo o el contexto no caben: baja de modelo, de contexto o de <code>OLLAMA_NUM_PARALLEL</code>.</div>
 <p>Con <code>--verbose</code>, Ollama muestra al final la velocidad (<em>eval rate</em>) en tokens por segundo. Apúntala en la bitácora: es la referencia de la prueba de carga.</p>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Si al cargar aparece un error de memoria, el modelo no cabe en la tarjeta: elige el siguiente más pequeño de la tabla 2.2 y borra el que no sirve con <code>ollama rm</code>. Ollama no borra nunca un modelo por sí solo; cada prueba se suma al disco.</div>
 <div class="aviso-caja nota"><strong>Nota</strong> Los nombres de los modelos cambian con frecuencia. Antes de instalar, confirma nombres y tamaños en <a href="https://ollama.com/library/qwen3.8">ollama.com/library/qwen3.8</a> y <a href="https://ollama.com/library/qwen3.5">ollama.com/library/qwen3.5</a>. Qwen3.5, Qwen3.6 y Qwen3.8 se distribuyen con licencia Apache 2.0.</div>
 
 <h3>7.2. Modelo para documentos (embeddings)</h3>
@@ -384,7 +414,7 @@ curl -s http://127.0.0.1:11434/api/embed -d '{"model":"bge-m3","input":"Kaixo mu
 
 <h3>7.3. El modelo «harrob-ia»</h3>
 <p>Se crea en Ollama un modelo propio, <code>harrob-ia</code>, que parte del modelo elegido en 7.1 y lleva incorporada la instrucción de sistema del centro. No duplica la descarga: reutiliza los mismos pesos. Es el que usan la terminal del servidor (11.5) y, como modelo base, la interfaz (11.3).</p>
-<pre data-donde="servidor"><code>BASE=qwen3.8:27b                     # el modelo elegido en 7.1
+<pre data-donde="servidor"><code>BASE="$MODELO"                       # el modelo elegido en 7.1
 { echo "FROM $BASE"; echo 'SYSTEM """'; curl -fsSL "$R/servidor/instruccion-sistema.txt"; echo '"""'; } &gt; /tmp/Modelfile
 ollama create harrob-ia -f /tmp/Modelfile
 ollama run harrob-ia "¿Quién eres? Responde en una frase."</code></pre>
@@ -722,9 +752,9 @@ cd /opt/harrobia &amp;&amp; sudo docker compose up -d</code></pre>
 <p>Antes de abrir Harrob-IA a un grupo, mide cuánto tarda con varias preguntas a la vez. El script lanza N peticiones simultáneas a Ollama desde el propio servidor y valora el resultado:</p>
 <pre data-donde="servidor"><code>sudo curl -fsSL "$R/servidor/harrobia-carga.py" -o /usr/local/bin/harrobia-carga
 sudo chmod 755 /usr/local/bin/harrobia-carga
-harrobia-carga qwen3.8:27b 1
-harrobia-carga qwen3.8:27b 4
-harrobia-carga qwen3.8:27b 8</code></pre>
+harrobia-carga "$MODELO" 1
+harrobia-carga "$MODELO" 4
+harrobia-carga "$MODELO" 8</code></pre>
 <table>
   <thead><tr><th>Resultado por petición</th><th>Valoración</th><th>Qué hacer</th></tr></thead>
   <tbody>
@@ -825,8 +855,8 @@ ollama run latxa-8b</code></pre>
 
 <h3>17.2. En el servidor: variante con 64k de contexto</h3>
 <p>El modelo del alumnado mantiene 16k de contexto y solo Hermes utiliza 64k (los clientes compatibles con OpenAI no pueden fijar el contexto por petición, por eso se crea una variante):</p>
-<pre data-donde="servidor"><code>printf 'FROM qwen3.8:27b\nPARAMETER num_ctx 65536\n' &gt; /tmp/Modelfile-hermes
-ollama create qwen3.8-hermes -f /tmp/Modelfile-hermes</code></pre>
+<pre data-donde="servidor"><code>printf 'FROM %s\nPARAMETER num_ctx 65536\n' "$MODELO" &gt; /tmp/Modelfile-hermes
+ollama create harrob-ia-hermes -f /tmp/Modelfile-hermes</code></pre>
 
 <h3>17.3. En el PC del equipo TIC (Linux, macOS o WSL)</h3>
 <pre data-donde="PC de administración"><code># 1. Túnel: el puerto 11434 local llega al Ollama del servidor (dejar abierto)
@@ -837,12 +867,26 @@ curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scri
 hermes setup
 #   Quick setup › More providers › Custom endpoint
 #   Base URL: http://localhost:11434/v1    API key: vacía o no-key
-#   Modelo:   qwen3.8-hermes
+#   Modelo:   harrob-ia-hermes
 
-# 3. Aislar los comandos y pedir aprobación
+# 3. Contexto real del modelo: sin esto Hermes supone uno mayor, no resume a tiempo y «olvida»
+hermes config set model.context_length 65536
+
+# 4. Aislar los comandos, pedir aprobación y no saturar la GPU compartida
 hermes config set terminal.backend docker
 hermes config set approvals.mode manual
-hermes doctor</code></pre>
+hermes config set checkpoints.enabled true
+hermes config set delegation.max_concurrent_children 1
+hermes tools disable image_gen tts
+echo 'HERMES_API_TIMEOUT=1800' &gt;&gt; ~/.hermes/.env    # la primera respuesta puede tardar minutos
+hermes doctor
+
+# 5. Prueba de la cadena completa
+mkdir -p ~/prueba-hermes &amp;&amp; cd ~/prueba-hermes
+hermes chat -q "Crea un archivo hola.txt que diga Kaixo Harrob-IA y después léelo"
+cat hola.txt</code></pre>
+<div class="aviso-caja nota"><strong>Nota</strong> Hermes se instala y se usa con el usuario normal, nunca con <code>sudo</code>. En Windows se puede instalar sin WSL con <code>irm https://hermes-agent.nousresearch.com/install.ps1 | iex</code> en una PowerShell <strong>normal</strong> (como administrador se niega a funcionar); el túnel SSH es el mismo.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>hermes config get model.context_length</code> devuelve <code>65536</code> y <code>cat hola.txt</code> muestra el texto. En modo <code>-q</code> Hermes no puede pedir aprobación y bloquea la ejecución de código: es lo esperado.</div>
 <div class="aviso-caja aviso"><strong>Aviso</strong> No configures proveedores en la nube (OpenRouter, Nous Portal u otros) en este Hermes: dejaría de ser local. Si algún día se conecta a Open WebUI, la clave <code>API_SERVER_KEY</code> es obligatoria y el modelo resultante nunca se hace visible al alumnado.</div>
 </section>
 
@@ -857,6 +901,8 @@ hermes doctor</code></pre>
     <tr><td>Diaria (automática)</td><td>Parches de seguridad del sistema</td><td><code>unattended-upgrades</code></td></tr>
     <tr><td>Semanal</td><td>Revisar copias y espacio en disco</td><td><code>tail /var/log/harrobia-backup.log; df -h</code></td></tr>
     <tr><td>Semanal (ventana)</td><td>Reinicio si hay actualizaciones de kernel o driver</td><td><code>ls /var/run/reboot-required &amp;&amp; sudo reboot</code></td></tr>
+    <tr><td>Mensual</td><td>Borrar modelos de prueba (los pesos que use <code>harrob-ia</code> no se borran)</td><td><code>ollama list</code> · <code>ollama rm NOMBRE</code></td></tr>
+    <tr><td>Mensual (si se usa Hermes)</td><td>Actualizar y revisar Hermes en el PC del equipo TIC</td><td><code>hermes update</code> · <code>hermes doctor</code></td></tr>
     <tr><td>Mensual</td><td>Actualizar Ollama</td><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td></tr>
     <tr><td>Mensual o por seguridad</td><td>Actualizar Open WebUI (ver 18.1)</td><td><code>/opt/harrobia</code></td></tr>
     <tr><td>Trimestral</td><td>Restaurar una copia de prueba; repetir la prueba de carga</td><td>Capítulos 13 y 14</td></tr>
@@ -896,6 +942,10 @@ nvidia-smi                                          # GPU</code></pre>
     <tr><td>Cuenta en estado «pendiente»</td><td>Cuenta creada sin aprobar</td><td>Panel de administración › Usuarios › cambiar rol a <code>user</code></td></tr>
     <tr><td>«No hay modelos» en el desplegable</td><td>Ollama parado, URL incorrecta o modelo no visible para el grupo</td><td><code>sudo systemctl restart ollama</code>; revisar Conexiones y la visibilidad del modelo</td></tr>
     <tr><td>Respuestas muy lentas</td><td>Modelo en CPU o cola llena</td><td><code>ollama ps</code> (¿100 % GPU?), <code>nvidia-smi</code>; bajar modelo o contexto</td></tr>
+    <tr><td>Error de memoria al cargar el modelo</td><td>Modelo mayor que la VRAM real</td><td>Modelo de la tabla 2.2 según <code>nvidia-smi</code>; cambiar <code>MODELO</code> y repetir 7.1 y 7.3</td></tr>
+    <tr><td>Ollama no usa la GPU en una GTX 9xx o 10xx</td><td>Driver anterior al 570</td><td>Actualizar el driver (capítulo 5)</td></tr>
+    <tr><td>Disco lleno</td><td>Modelos de prueba o duplicados tras cambiar la carpeta de modelos</td><td><code>ollama list</code>, <code>ollama rm</code>; mover la copia antigua (6.2)</td></tr>
+    <tr><td>Hermes olvida el encargo a mitad</td><td>Contexto no declarado en Hermes</td><td><code>hermes config set model.context_length 65536</code> (17.3)</td></tr>
     <tr><td>La primera respuesta del día tarda</td><td>Modelo descargado de la GPU</td><td>Revisar <code>OLLAMA_KEEP_ALIVE</code></td></tr>
     <tr><td>Cambié una variable en compose.yaml y no cambia nada</td><td>Variable persistente</td><td>Cambiarla en Panel de administración › Ajustes</td></tr>
     <tr><td>Error 401 en la API</td><td>Clave incorrecta, caducada o grupo sin permiso</td><td>Crear otra clave; revisar el grupo API-Programación</td></tr>
@@ -915,6 +965,8 @@ nvidia-smi                                          # GPU</code></pre>
     <tr><td>Instalación de Ollama con install.sh, servicio systemd, actualización con el mismo script</td><td>Verificado (oficial)</td><td>docs.ollama.com</td></tr>
     <tr><td>Variables del servicio; escucha en 127.0.0.1:11434; NUM_PARALLEL = 1 por defecto en NVIDIA</td><td>Verificado (oficial)</td><td>docs.ollama.com/faq</td></tr>
     <tr><td>KV_CACHE_TYPE q8_0 ≈ mitad de memoria; requiere Flash Attention</td><td>Verificado (oficial)</td><td>docs.ollama.com/faq</td></tr>
+    <tr><td>Driver 550 o posterior; 570 o posterior para arquitecturas 5.0–6.2; <code>OLLAMA_NO_CLOUD</code>; carpeta por defecto de modelos en Linux</td><td>Verificado (oficial)</td><td>docs.ollama.com/gpu; docs.ollama.com/faq</td></tr>
+    <tr><td>Ajustes de Hermes: <code>model.context_length</code>, <code>delegation.max_concurrent_children</code>, <code>checkpoints</code>, <code>HERMES_API_TIMEOUT</code>, bloqueo en modo <code>-q</code></td><td>Verificado (instalación de referencia con Hermes v0.23.6)</td><td>Ayuda y código de Hermes</td></tr>
     <tr><td>Contexto por defecto según VRAM</td><td>Verificado (oficial)</td><td>docs.ollama.com/context-length</td></tr>
     <tr><td>Tamaños: qwen3.5:4b 3,3 GB · 9b 6,6 GB · qwen3.8:27b 18 GB · qwen3.6:35b-a3b 23 GB · bge-m3 1,2 GB</td><td>Verificado (oficial)</td><td>ollama.com/library</td></tr>
     <tr><td>Driver con <code>ubuntu-drivers install --gpgpu</code> más <code>nvidia-utils-NNN-server</code></td><td>Verificado (oficial)</td><td>ubuntu.com/server/docs</td></tr>
@@ -1000,6 +1052,7 @@ nvidia-smi                                          # GPU</code></pre>
 <table>
   <thead><tr><th>Versión</th><th>Fecha</th><th>Cambios principales</th></tr></thead>
   <tbody>
+    <tr><td>3.2</td><td>04/12/2026</td><td>Errores previstos a partir de instalaciones parecidas (3.3). Modelo elegido con la VRAM medida y guardado en <code>MODELO</code>. Driver 570 para tarjetas antiguas. <code>OLLAMA_NO_CLOUD</code>. Carpeta de modelos sin duplicados. Hermes con contexto declarado, un subagente y prueba de la cadena. Mantenimiento de modelos.</td></tr>
     <tr><td>3.1</td><td>04/12/2026</td><td>Nombre Harrob-IA. Driver NVIDIA según la documentación de Ubuntu (<code>install --gpgpu</code> y <code>nvidia-utils</code>). Modelo <code>harrob-ia</code> en Ollama, imagen de perfil y tabla de personalización. Comando <code>harrobia</code> y logotipo en la terminal.</td></tr>
     <tr><td>3.0</td><td>04/12/2026</td><td>Nueva Fase 9 de acceso desde las aulas (certificados por GPO, Linux, Chromebook; equipos compartidos; API para programación). Sesiones de 8 h y cookies seguras. Capítulo «Antes de empezar». Ficheros de configuración descargables desde el repositorio. Copia con comprobación y envío al NAS. Orientación de compra de GPU. Open WebUI v0.13.5 y tamaños de modelos actualizados. Publicación como plataforma web con PDF.</td></tr>
     <tr><td>2.0</td><td>03/12/2026</td><td>Administrador por variables de entorno; variables persistentes; paralelismo y caché de Ollama; embeddings bge-m3 y modo sin conexión; HTTPS con Caddy; copias con retención; prueba de carga y piloto; RGPD y Reglamento de IA; euskera; Hermes fuera del servidor.</td></tr>
@@ -1010,7 +1063,7 @@ nvidia-smi                                          # GPU</code></pre>
 
 <footer class="pie">
   <img src="assets/img/certificaciones.png" alt="Certificaciones AENOR ER e IQNet" width="176" height="90">
-  <p>Harrob-IA · Guía de despliegue v3.1 · Equipo TIC de Harrobia Ikastola<br>Harrobi Plaza, 4 · 48003 Bilbo (Bizkaia) · <a href="https://harrobia.net/">harrobia.net</a></p>
+  <p>Harrob-IA · Guía de despliegue v3.2 · Equipo TIC de Harrobia Ikastola<br>Harrobi Plaza, 4 · 48003 Bilbo (Bizkaia) · <a href="https://harrobia.net/">harrobia.net</a></p>
 </footer>
 </main>
 </div>

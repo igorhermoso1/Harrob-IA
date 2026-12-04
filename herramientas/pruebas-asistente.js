@@ -63,6 +63,9 @@
     ['cada cuánto actualizo ollama', 'seccion', 'c18'],
     ['cómo hago una copia de seguridad', 'seccion', 'c13'], ['cómo configuro el cortafuegos', 'seccion', 'c10'],
     ['cómo instalo caddy', 'seccion', 'c9'],
+    ['modelos en la nube de ollama', 'seccion', 'c6'], ['el disco se llena de modelos', 'seccion', 'c6'],
+    ['hermes olvida lo que estaba haciendo', 'seccion', 'c17'], ['gtx 1060 no usa la gpu', 'seccion', 'c5'],
+    ['cómo elijo el modelo según la vram', 'seccion', 'c7'], ['error de memoria al cargar el modelo', 'sintoma', null],
     ['receta de tortilla de patatas', 'sin-resultado', null],
     ['quién ganó el mundial', 'sin-resultado', null]
   ];

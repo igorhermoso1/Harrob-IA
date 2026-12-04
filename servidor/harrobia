@@ -50,6 +50,11 @@ estado() {
   else
     linea GPU 1 "nvidia-smi no responde"
   fi
+  if ollama list 2>/dev/null | grep -q ':cloud'; then
+    linea Nube 1 "hay modelos :cloud instalados: ollama rm"
+  else
+    linea Nube 0 "sin modelos en la nube"
+  fi
   p=$(df --output=pcent / | tail -1 | tr -dc '0-9')
   linea Disco $(( p > 85 )) "uso ${p} % de /"
   printf '\n  %sModelos cargados en memoria%s\n' "$GRIS" "$FIN"

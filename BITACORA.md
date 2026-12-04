@@ -19,7 +19,7 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 
 | Fase | Estado | Fecha | Responsable |
 |---|---|---|---|
-| Manual v3.0 y plataforma web | Hecho | 2026-12-04 | TIC |
+| Manual v3.2 y plataforma web | Hecho | 2026-12-04 | TIC |
 | Confirmar hardware (GPU, VRAM, RAM, disco) | Pendiente | | TIC |
 | IP fija y DNS interno | Pendiente | | TIC + red |
 | Reunión con el DPD | Pendiente | | Dirección |
@@ -52,6 +52,10 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 | Sesión abierta en PC compartido | Sesiones de 8 h + norma de cerrar sesión + perfil de navegador efímero | Mitigado en diseño |
 | Saturación por uso de API en clase de programación | API solo para grupos concretos; ventanas horarias; vigilar `ollama ps` | Abierto |
 | Licencia de marca de Open WebUI (>50 usuarios) | Mantener visible la marca Open WebUI | Mitigado |
+| Modelo elegido con un dato de hardware supuesto (error de memoria al cargar) | VRAM medida con `nvidia-smi` y variable `MODELO` (7.1) | Mitigado en diseño |
+| Disco lleno por modelos de prueba o duplicados | Carpeta de modelos fijada antes de descargar; `ollama rm`; revisión mensual | Mitigado en diseño |
+| Preguntas enviadas por error a modelos en la nube de Ollama | `OLLAMA_NO_CLOUD=1`; nunca `ollama signin`; `harrobia` avisa si hay modelos `:cloud` | Mitigado |
+| GPU de generación antigua sin soporte | Driver 570 o posterior para arquitecturas 5.0–6.2 | Mitigado en diseño |
 
 ---
 
@@ -128,3 +132,21 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 **Web:** barra de progreso de lectura, portada con olas animadas, cubos flotantes con paralaje y foco que sigue al ratón, título con brillo, bloques que aparecen al desplazar, números de capítulo con giro. Todo se desactiva con «reducir movimiento» y no afecta al PDF.
 **Resultado / comprobación:** Asistente 80/80; sin errores en consola; móvil sin desbordes; `bash -n` y salida del logotipo revisadas; PDF v3.1 regenerado (31 páginas) y revisado.
 **Pendiente:** Probar `harrobia` y el MOTD en el servidor real; confirmar el número del paquete `nvidia-utils` con la GPU definitiva.
+
+### 2026-12-04 · Lecciones de otra instalación y manual v3.2
+**Qué:** Análisis de los apartados de instalación (0 a 6, problemas, incidencias y mantenimiento) de otro manual de IA local con Ollama, Qwen y Hermes en un portátil con Windows y GPU de 6 GB. Es otro proyecto: no se adopta su arquitectura; solo se trasladan los tropiezos que también pueden ocurrir aquí. La parte de Unity no aplica.
+**Incidencias de aquel proyecto y su traslado a Harrob-IA:**
+| Allí pasó | Riesgo aquí | Cambio |
+|---|---|---|
+| Manual pensado para 24 GB en un equipo de 6 GB: error de memoria con qwen3.8:27b | Comprar o recibir un equipo distinto del previsto | Modelo elegido con la VRAM medida; variable `MODELO` en todos los comandos (7.1, 7.3, 14, 17.2); fila de 6 GB en la tabla 2.2 |
+| GTX 1060 necesitó driver ≥ 570 | Reutilizar una tarjeta antigua del centro | Aviso en el capítulo 5 y fila en problemas (verificado en docs.ollama.com/gpu) |
+| Modelo duplicado de 16,5 GB al cambiar la carpeta de modelos | Mover los modelos a otro disco después de descargar | Aviso en 6.2 y comandos para moverlos sin borrar las claves de `.ollama` |
+| Modelos de prueba acumulados | Pruebas del equipo TIC con otros modelos | Aviso en 7.1 y tarea mensual `ollama list` / `ollama rm` |
+| Opción de modelos en la nube en Ollama | Preguntas del alumnado fuera del centro | `OLLAMA_NO_CLOUD=1` en `ollama-harrobia.conf`, comprobación en el registro y aviso en `harrobia` (verificado en docs.ollama.com/faq) |
+| Hermes «olvidaba» el encargo sin `model.context_length` | Mismo fallo en el Hermes del equipo TIC | 17.3: contexto declarado, `delegation.max_concurrent_children 1`, `checkpoints`, herramientas sobrantes desactivadas, `HERMES_API_TIMEOUT`, prueba de la cadena |
+| Hermes como administrador (`client_elevated`) | Instalar con `sudo` o PowerShell elevada | Nota en 17.3, incluida la instalación nativa en Windows |
+| Caracteres raros en scripts de PowerShell | `instalar-certificado.ps1` en Windows PowerShell 5.1 | Scripts `.ps1` en UTF-8 con BOM |
+| Reparto CPU/GPU al no caber el contexto | Paralelismo alto con 16k | Ya cubierto: `ollama ps` al 100 % GPU (7.1 y 14) |
+**Además:** nuevo apartado 3.3 «Errores previstos» que resume los riesgos y remite a cada fase; el asistente de la web lo omite como respuesta y contesta con el apartado detallado (`data-resumen`).
+**Resultado / comprobación:** Asistente 86/86; sin errores en consola; `bash -n` del comando `harrobia` y análisis sin errores del `.ps1`; PDF v3.2 regenerado (33 páginas) y revisado.
+**Pendiente:** Medir la VRAM del servidor real y fijar `MODELO`; comprobar `OLLAMA_NO_CLOUD` en el registro de Ollama tras la instalación.

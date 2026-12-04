@@ -1,4 +1,4 @@
-# Harrob-IA · instala el certificado raíz del servidor en un equipo Windows
+﻿# Harrob-IA · instala el certificado raíz del servidor en un equipo Windows
 # Ejecutar en PowerShell como administrador, con harrobia-raiz.crt en la misma carpeta:
 #   powershell -ExecutionPolicy Bypass -File .\instalar-certificado.ps1
 # En un dominio es preferible distribuirlo por GPO (ver manual, Fase 9).

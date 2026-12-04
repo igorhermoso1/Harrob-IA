@@ -1,4 +1,4 @@
-# Harrob-IA · genera descargas/HarrobIA_Guia_despliegue.pdf a partir de index.html
+﻿# Harrob-IA · genera descargas/HarrobIA_Guia_despliegue.pdf a partir de index.html
 # Uso (desde la raíz del repositorio):  powershell -File herramientas\generar-pdf.ps1
 # Requiere Google Chrome o Microsoft Edge (versión 131 o posterior para la numeración de páginas).
 

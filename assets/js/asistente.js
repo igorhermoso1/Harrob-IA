@@ -88,14 +88,15 @@
       Array.prototype.forEach.call(sec.children, function (h) {
         if (h.tagName === 'H2') return;
         if (h.tagName === 'H3' || h.tagName === 'H4') {
-          if (actual.nodos.length) trozos.push(actual);
+          if (actual.nodos.length && !actual.omitir) trozos.push(actual);
           if (!h.id) h.id = sec.id + '-' + (++n);
-          actual = { sec: sec.id, cap: cap, titulo: h.textContent.trim(), ancla: h.id, nodos: [] };
+          // data-resumen: tabla que remite a otros apartados; se responde con el apartado, no con el resumen
+          actual = { sec: sec.id, cap: cap, titulo: h.textContent.trim(), ancla: h.id, nodos: [], omitir: h.hasAttribute('data-resumen') };
         } else {
           actual.nodos.push(h);
         }
       });
-      if (actual.nodos.length) trozos.push(actual);
+      if (actual.nodos.length && !actual.omitir) trozos.push(actual);
     });
 
     var total = 0;

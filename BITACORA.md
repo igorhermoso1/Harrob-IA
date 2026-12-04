@@ -1,0 +1,96 @@
+# Cuaderno de bitácora · HarrobIA
+
+Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se decidió, por qué y qué queda pendiente. Las entradas nuevas van **al final** con el formato de la plantilla. Antes de cualquier cambio en el servidor se consulta la última entrada; después del cambio se añade la suya.
+
+---
+
+## Contexto del proyecto (se actualiza cuando cambie)
+
+- **Qué:** HarrobIA, asistente de IA propio de Harrobia Ikastola, 100 % local. Ningún dato de alumnado ni personal sale del centro.
+- **Para quién:** alumnado y profesorado, desde los equipos del centro, por navegador (chat) y por API (ciclos de informática).
+- **Cómo:** un ordenador dedicado con GPU NVIDIA y Ubuntu Server 24.04 LTS sin escritorio. Pila: Ollama (motor) · Qwen (modelo principal) · bge-m3 (documentos) · Open WebUI (interfaz, cuentas, grupos) · Caddy (HTTPS). Hermes Agent solo para el equipo TIC y fuera del servidor del alumnado.
+- **Requisitos fijos:** SSH solo con claves y desde la red de administración; usuarios solo por HTTPS; Ollama nunca expuesto a la red; sin telemetría ni descargas automáticas; RGPD y LOPDGDD con intervención del DPD; euskera evaluado con datos; dimensionado medido con prueba de carga; copias automáticas y restauración comprobada.
+- **Dónde está todo:**
+  - Manual (web): `index.html` · publicado con GitHub Pages.
+  - Manual (PDF): `descargas/HarrobIA_Guia_despliegue.pdf`, generado desde la web con `herramientas/generar-pdf.ps1`.
+  - Ficheros del servidor: `servidor/` · ficheros para los equipos del alumnado: `clientes/`.
+
+## Estado actual
+
+| Fase | Estado | Fecha | Responsable |
+|---|---|---|---|
+| Manual v3.0 y plataforma web | Hecho | 2026-12-04 | TIC |
+| Confirmar hardware (GPU, VRAM, RAM, disco) | Pendiente | | TIC |
+| IP fija y DNS interno | Pendiente | | TIC + red |
+| Reunión con el DPD | Pendiente | | Dirección |
+| Fases 1–7 (instalación) | Pendiente | | TIC |
+| Fase 8 (configuración) y Fase 9 (acceso desde aulas) | Pendiente | | TIC |
+| Prueba de carga y piloto | Pendiente | | TIC + docentes |
+| Prueba de euskera | Pendiente | | Dpto. de euskera |
+| Apertura por grupos | Pendiente | | Dirección |
+
+## Decisiones tomadas
+
+| # | Decisión | Motivo | Fecha |
+|---|---|---|---|
+| D1 | Ubuntu Server 24.04 LTS en equipo dedicado, sin virtualización | No existe IA «sin sistema operativo»; un Linux sin escritorio es lo más cercano y lo mejor documentado | 2026-12-03 |
+| D2 | Ollama + Open WebUI (opción A); vLLM solo si la prueba de carga falla | Sencillez de gestión; Open WebUI habla con ambos | 2026-12-03 |
+| D3 | Ollama y Open WebUI solo en 127.0.0.1; Caddy en 443 | Una sola puerta de entrada cifrada | 2026-12-03 |
+| D4 | Administrador inicial por variables de entorno | Nadie puede registrarse antes y hacerse administrador | 2026-12-03 |
+| D5 | Hermes Agent fuera del servidor del alumnado, por túnel SSH | Ejecuta comandos y comparte memoria: riesgo con menores | 2026-12-03 |
+| D6 | Sesiones de 8 h (`JWT_EXPIRES_IN`) y cookies seguras | Los PC de aula son compartidos; por defecto la sesión dura 4 semanas | 2026-12-04 |
+| D7 | API activada en el servidor pero solo por grupo (permiso desactivado por defecto) | Ciclos de informática necesitan programar contra el modelo; el resto no | 2026-12-04 |
+| D8 | Repositorio público como fuente única: manual, PDF y ficheros de configuración | Los comandos del manual descargan ficheros revisados, sin copiar y pegar bloques largos | 2026-12-04 |
+| D9 | Secretos (`.env`) nunca en el repositorio; solo `env.example` | El repositorio es público | 2026-12-04 |
+
+## Riesgos abiertos
+
+| Riesgo | Mitigación | Estado |
+|---|---|---|
+| Rendimiento insuficiente con grupos completos | Prueba de carga (Fase 11) antes de abrir; modelo 9B para alumnado | Abierto |
+| Calidad del euskera | Prueba ciega Qwen frente a Latxa/Kimu | Abierto |
+| Sesión abierta en PC compartido | Sesiones de 8 h + norma de cerrar sesión + perfil de navegador efímero | Mitigado en diseño |
+| Saturación por uso de API en clase de programación | API solo para grupos concretos; ventanas horarias; vigilar `ollama ps` | Abierto |
+| Licencia de marca de Open WebUI (>50 usuarios) | Mantener visible la marca Open WebUI | Mitigado |
+
+---
+
+## Registro
+
+<!-- Plantilla de entrada:
+### AAAA-MM-DD · Título corto
+**Qué:** …
+**Por qué:** …
+**Resultado / comprobación:** …
+**Pendiente:** …
+-->
+
+### 2026-12-03 · Guía de despliegue v2.0
+**Qué:** Se redacta la guía v2.0 (documento Word) con la pila Ubuntu + Ollama + Qwen + Open WebUI + Caddy y Hermes opcional.
+**Por qué:** Sustituir la v1.0, que creaba el administrador a mano, no fijaba versiones ni cifraba el acceso.
+**Resultado:** Documento `HarrobIA_Guia_despliegue_v2.docx`.
+
+### 2026-12-04 · Auditoría de la v2.0
+**Qué:** Revisión completa del documento contra la documentación oficial y el código fuente de Open WebUI v0.13.5.
+**Comprobado en fuentes oficiales este día:**
+- Open WebUI última estable: **v0.13.5** (25/11/2026). La v2.0 fijaba v0.13.0.
+- Ollama última: v0.40.21 (04/12/2026). Hermes Agent: v0.23.6 (02/12/2026); el script `scripts/install.sh` sigue en su sitio.
+- Tamaños en la biblioteca de Ollama: qwen3.5:4b 3,3 GB · qwen3.5:9b 6,6 GB · qwen3.8:27b 18 GB · qwen3.6:35b-a3b 23 GB · bge-m3 1,2 GB.
+- Código de Open WebUI v0.13.5: `HOST`/`PORT` se respetan en `start.sh`; `ENABLE_ADMIN_CHAT_ACCESS` y `ENABLE_ADMIN_EXPORT` valen `True` por defecto (hay que ponerlas a `false`); la imagen ya trae telemetría desactivada; `ENABLE_API_KEYS` vale `False` por defecto; `JWT_EXPIRES_IN` vale `4w`; existe `ENABLE_MFA`; la API compatible con OpenAI está en `/api/chat/completions` y `/api/models`.
+**Hallazgos y correcciones:**
+1. Faltaba toda la parte de **acceso desde los equipos del alumnado**: distribución del certificado raíz (GPO, Linux, Chromebook, móviles), acceso directo, PC compartidos y cierre de sesión. → Nueva Fase 9.
+2. Sesión de 4 semanas por defecto en PC compartidos. → `JWT_EXPIRES_IN=8h` y cookies seguras.
+3. No se contemplaba **programar contra la IA** (ciclos de informática). → API por grupos con claves personales, ejemplos en Python/curl y nota sobre el certificado en Python (`SSL_CERT_FILE`).
+4. La sección «Prompt maestro» no aportaba al lector. → Su contenido pasa a esta bitácora.
+5. Versión de Open WebUI desactualizada. → v0.13.5.
+6. Falta de lista previa de datos a reunir. → Nuevo capítulo «Antes de empezar».
+7. Los bloques largos (compose, Caddyfile, scripts) se copiaban a mano. → Se descargan del repositorio con `curl`.
+8. Copia de seguridad sin comprobación del archivo ni copia externa automatizable. → `tar -tzf` y `NAS_DEST` opcional.
+9. Sin recomendación de compra de GPU. → Tabla orientativa en el capítulo de hardware.
+10. MFA no mencionado para cuentas de administración. → Añadido.
+**Resultado:** Manual v3.0.
+
+### 2026-12-04 · Plataforma web y repositorio
+**Qué:** Se crea en `github.com/igorhermoso1/Harrob-IA` la plataforma web del manual (HTML/CSS con la identidad de harrobia.net: azul #003F7A, azul claro #A1C9E1, rojo del logotipo #D73738, tipografías Merriweather y Merriweather Sans), el PDF descargable, los ficheros de configuración del servidor y de los clientes, y esta bitácora.
+**Resultado / comprobación:** PDF generado desde la propia web; enlaces y descargas revisados en local.
+**Pendiente:** Activar GitHub Pages en *Settings → Pages → Deploy from a branch → main / (root)*.

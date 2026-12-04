@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarrobIA · Guía de despliegue de la IA local del centro</title>
+<meta name="description" content="Manual paso a paso para desplegar HarrobIA, la inteligencia artificial local de Harrobia Ikastola, sobre Ubuntu Server con Ollama, Qwen, Open WebUI y Caddy.">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Merriweather+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/harrobia.css">
+</head>
+<body>
+
+<header class="barra">
+  <a class="barra-logo" href="#inicio" aria-label="Inicio de la guía"><img src="assets/img/harrobia-logo.png" alt="Harrobia · Lanbide Heziketako Ikastola Integratua" width="203" height="86"></a>
+  <span class="barra-titulo">HarrobIA · Guía de despliegue</span>
+  <nav class="barra-acciones">
+    <a class="boton boton-rojo" href="descargas/HarrobIA_Guia_despliegue.pdf" download>Descargar PDF</a>
+    <a class="boton boton-linea" href="https://github.com/igorhermoso1/Harrob-IA">Repositorio</a>
+    <button class="boton boton-linea menu-movil" type="button" aria-controls="indice" aria-expanded="false">Índice</button>
+  </nav>
+</header>
+
+<section class="portada" id="inicio">
+  <img class="portada-logo" src="assets/img/harrobia-logo.png" alt="Harrobia · Lanbide Heziketako Ikastola Integratua" width="203" height="86">
+  <p class="portada-antetitulo">Manual técnico · Equipo TIC</p>
+  <h1>HarrobIA</h1>
+  <p class="portada-subtitulo">Guía de despliegue de la inteligencia artificial local del centro</p>
+  <p class="portada-pila">Ubuntu Server 24.04 LTS · Ollama · Qwen · Open WebUI · Caddy · Hermes Agent (opcional)</p>
+  <p class="portada-version">Versión 3.0 · 4 de diciembre de 2026</p>
+  <div class="portada-botones">
+    <a class="boton boton-rojo" href="descargas/HarrobIA_Guia_despliegue.pdf" download>Descargar la guía en PDF</a>
+    <a class="boton boton-claro" href="#c1">Empezar a leer</a>
+  </div>
+  <p class="portada-pie">Harrobia Ikastola · Harrobi Plaza, 4 · 48003 Bilbo (Bizkaia)</p>
+</section>
+
+<div class="marco">
+
+<nav class="indice" id="indice" aria-label="Índice">
+  <p class="indice-titulo">Contenido</p>
+  <ol>
+    <li><a href="#uso">Cómo usar este manual</a></li>
+    <li><a href="#c1">1. Qué es HarrobIA</a></li>
+    <li><a href="#c2">2. Hardware y dimensionado</a></li>
+    <li><a href="#c3">3. Antes de empezar</a></li>
+    <li><a href="#c4">4. Fase 1 · Ubuntu Server</a></li>
+    <li><a href="#c5">5. Fase 2 · Driver NVIDIA</a></li>
+    <li><a href="#c6">6. Fase 3 · Ollama</a></li>
+    <li><a href="#c7">7. Fase 4 · Modelos</a></li>
+    <li><a href="#c8">8. Fase 5 · Open WebUI</a></li>
+    <li><a href="#c9">9. Fase 6 · HTTPS con Caddy</a></li>
+    <li><a href="#c10">10. Fase 7 · Cortafuegos</a></li>
+    <li><a href="#c11">11. Fase 8 · Configurar HarrobIA</a></li>
+    <li><a href="#c12">12. Fase 9 · Acceso desde las aulas</a></li>
+    <li><a href="#c13">13. Fase 10 · Copias de seguridad</a></li>
+    <li><a href="#c14">14. Fase 11 · Prueba de carga y piloto</a></li>
+    <li><a href="#c15">15. Protección de datos y marco legal</a></li>
+    <li><a href="#c16">16. Euskera</a></li>
+    <li><a href="#c17">17. Hermes Agent (equipo TIC)</a></li>
+    <li><a href="#c18">18. Mantenimiento</a></li>
+    <li><a href="#c19">19. Resolución de problemas</a></li>
+    <li><a href="#c20">20. Estado de verificación</a></li>
+    <li><a href="#c21">21. Fuentes</a></li>
+    <li><a href="#c22">22. Plan de implantación</a></li>
+    <li><a href="#anexos">Anexos</a></li>
+  </ol>
+</nav>
+
+<main class="contenido">
+
+<!-- ================================================================ -->
+<section id="uso">
+<h2>Cómo usar este manual</h2>
+<p>Este manual lleva de la mano a quien vaya a montar HarrobIA, desde un ordenador vacío hasta un servicio que el alumnado y el profesorado usan a diario desde las aulas. Está pensado para leerse de arriba abajo la primera vez y para consultarse por fases después.</p>
+<ul>
+  <li><strong>Cada fase</strong> tiene los comandos exactos, una <strong>comprobación</strong> que confirma que el paso ha salido bien y los <strong>avisos</strong> que conviene conocer antes de ejecutar. No se pasa a la fase siguiente sin superar la comprobación.</li>
+  <li><strong>Dónde se ejecuta cada comando.</strong> Cada bloque lleva una etiqueta: <span class="etiqueta">servidor</span> (sesión SSH en HarrobIA), <span class="etiqueta etiqueta-pc">PC de administración</span> (el ordenador del equipo TIC) o <span class="etiqueta etiqueta-aula">equipo de aula</span>.</li>
+  <li><strong>Valores que hay que sustituir</strong> aparecen en mayúsculas: <code>CENTRO</code>, <code>IP_DEL_SERVIDOR</code>, <code>RED_ADMIN</code>, <code>RED_CENTRO</code>. El capítulo 3 explica cómo reunirlos antes de empezar.</li>
+  <li><strong>Ficheros del repositorio.</strong> Los ficheros largos (configuraciones y scripts) no se copian a mano: se descargan del repositorio del proyecto, <a href="https://github.com/igorhermoso1/Harrob-IA">github.com/igorhermoso1/Harrob-IA</a>, donde están revisados. El anexo A los enumera.</li>
+  <li><strong>Bitácora.</strong> Toda intervención en el servidor se anota en <a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/BITACORA.md">BITACORA.md</a>: qué se hizo, por qué, cómo se comprobó y qué queda pendiente. Antes de tocar nada, se lee la última entrada.</li>
+</ul>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Así se marcan las verificaciones. Si el resultado no coincide, el capítulo 19 recoge las causas habituales.</div>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Así se marcan los pasos con riesgo de perder acceso, datos o seguridad.</div>
+<div class="aviso-caja nota"><strong>Nota</strong> Así se marcan aclaraciones y alternativas.</div>
+<div class="aviso-caja decision"><strong>Decisión</strong> Así se marcan las decisiones de diseño ya tomadas por el centro.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c1">
+<h2><span class="num">1</span> Qué es HarrobIA</h2>
+
+<h3>1.1. Qué vamos a montar</h3>
+<p>HarrobIA es un servidor dedicado que ofrece a todo el centro un asistente de inteligencia artificial tipo chat, accesible desde el navegador de cualquier equipo de la red. El modelo se ejecuta en la tarjeta gráfica del propio servidor: las preguntas, los documentos y las respuestas nunca salen de Harrobia. El alumnado de los ciclos de informática puede, además, programar contra HarrobIA a través de una API compatible con la de OpenAI.</p>
+<pre class="diagrama"><code>Equipo de aula (navegador o programa)
+      │  HTTPS 443  · única puerta abierta a los usuarios
+      ▼
+  Caddy ──► Open WebUI (127.0.0.1:8080) ──► Ollama (127.0.0.1:11434) ──► Qwen en la GPU
+                 │                                    ▲
+                 └── cuentas, grupos, documentos ─────┘  (embeddings bge-m3)
+
+Equipo TIC ──► SSH 22 (solo desde la red de administración)
+(Opcional) Hermes Agent en un PC del equipo TIC ──► túnel SSH ──► Ollama</code></pre>
+<table>
+  <thead><tr><th>Pieza</th><th>Qué hace</th><th>Dónde escucha</th></tr></thead>
+  <tbody>
+    <tr><td>Ubuntu Server 24.04 LTS</td><td>Sistema operativo mínimo, sin escritorio, administrado por SSH</td><td>—</td></tr>
+    <tr><td>Driver NVIDIA</td><td>Permite usar la GPU para ejecutar el modelo</td><td>—</td></tr>
+    <tr><td>Ollama</td><td>Motor que carga los modelos en la GPU y responde</td><td>127.0.0.1:11434 (solo el propio servidor)</td></tr>
+    <tr><td>Qwen</td><td>Modelo de lenguaje principal, licencia Apache 2.0</td><td>Dentro de Ollama</td></tr>
+    <tr><td>bge-m3</td><td>Modelo multilingüe para buscar en documentos (RAG)</td><td>Dentro de Ollama</td></tr>
+    <tr><td>Open WebUI</td><td>Interfaz web: cuentas, grupos, permisos, documentos, API</td><td>127.0.0.1:8080 (solo el propio servidor)</td></tr>
+    <tr><td>Caddy</td><td>Puerta de entrada HTTPS que cifra todo el tráfico</td><td>Puertos 80 y 443 de la red del centro</td></tr>
+  </tbody>
+</table>
+
+<h3>1.2. Decisiones de diseño</h3>
+<table>
+  <thead><tr><th>Tema</th><th>Decisión</th><th>Motivo</th></tr></thead>
+  <tbody>
+    <tr><td>Sistema operativo</td><td>Ubuntu Server 24.04 LTS, sin escritorio ni virtualización</td><td>Soporte hasta 2029; es la plataforma documentada por Ollama, NVIDIA y Docker</td></tr>
+    <tr><td>Motor</td><td>Ollama como servicio del sistema</td><td>Instalación en un comando y gestión sencilla de modelos</td></tr>
+    <tr><td>Interfaz</td><td>Open WebUI en Docker con versión fijada</td><td>Usuarios, grupos, permisos, documentos y API; actualizaciones solo cuando se decidan</td></tr>
+    <tr><td>Acceso</td><td>Solo HTTPS a través de Caddy; Open WebUI y Ollama cerrados en el propio servidor</td><td>Contraseñas cifradas y una única puerta de entrada</td></tr>
+    <tr><td>Primer administrador</td><td>Creado por variables de entorno en el primer arranque</td><td>Nadie puede registrarse antes y hacerse administrador</td></tr>
+    <tr><td>Sesiones</td><td>Duración máxima de 8 horas</td><td>Los equipos de aula son compartidos</td></tr>
+    <tr><td>Privacidad</td><td>Sin telemetría ni descargas automáticas; administradores sin acceso a chats ajenos</td><td>Coherencia con «todo en local» y con el RGPD (a validar con el DPD)</td></tr>
+    <tr><td>API</td><td>Disponible solo para los grupos que la necesiten, con clave personal</td><td>Prácticas de programación sin abrir el motor a la red</td></tr>
+    <tr><td>Hermes Agent</td><td>Fuera del servidor del alumnado; solo equipo TIC</td><td>Ejecuta comandos y guarda memoria: no es apto para menores</td></tr>
+    <tr><td>Euskera</td><td>Prueba comparativa antes de abrir al alumnado</td><td>La calidad depende del modelo y hay que medirla</td></tr>
+  </tbody>
+</table>
+
+<h3>1.3. ¿Y si queríamos una IA sin sistema operativo?</h3>
+<p>Era la idea inicial: dedicar un ordenador entero a la IA, sin nada más. No es posible tal cual, porque todo programa necesita un sistema operativo que gestione la memoria, el disco, la red y la tarjeta gráfica. Lo que sí se consigue es lo que se buscaba: un equipo que <strong>solo</strong> hace de IA, sin escritorio, sin pantalla y gestionado por red. Eso es exactamente un Linux en modo servidor, y es el mismo planteamiento de Proxmox, que por debajo también es un Linux (Debian) sin escritorio.</p>
+<table>
+  <thead><tr><th>Opción</th><th>Cuándo elegirla</th><th>Inconvenientes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A. Ubuntu + Ollama + Open WebUI</strong> (elegida)</td><td>Equipo dedicado solo a la IA, hasta unas decenas de peticiones simultáneas moderadas</td><td>Ollama atiende pocas peticiones en paralelo por GPU; hay que dimensionar</td></tr>
+    <tr><td>B. Ubuntu + vLLM + Open WebUI</td><td>Si la prueba de carga de la opción A no da la talla con grupos enteros a la vez</td><td>Más técnica; gestión de modelos menos cómoda; reserva más VRAM</td></tr>
+    <tr><td>C. Proxmox + contenedor LXC con GPU</td><td>Si el mismo equipo debe alojar otros servicios</td><td>Pasar la GPU al contenedor exige configuración extra; no aporta nada si el equipo es solo para IA</td></tr>
+    <tr><td>D. Otra interfaz (LibreChat, AnythingLLM)</td><td>Si la licencia de marca de Open WebUI (8.6) fuera un problema</td><td>Menos integrada con Ollama; habría que rehacer el capítulo 11</td></tr>
+    <tr><td>E. Hermes Agent como interfaz principal</td><td>No recomendada en un centro con menores</td><td>Agente con terminal, archivos y memoria compartida; un único agente para todos</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja decision"><strong>Decisión</strong> Se implanta la opción A. Si la prueba de carga (capítulo 14) falla con el número de peticiones simultáneas previsto, primero se ajustan modelo y paralelismo; si aun así no basta, se cambia el motor a vLLM (opción B) manteniendo Open WebUI, que se conecta a vLLM por su API compatible con OpenAI.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c2">
+<h2><span class="num">2</span> Hardware y dimensionado</h2>
+
+<h3>2.1. Requisitos</h3>
+<ul>
+  <li><strong>GPU NVIDIA.</strong> Lo que manda es la memoria de vídeo (VRAM). AMD funciona con ROCm pero es más delicado; sin GPU el servicio es demasiado lento para un grupo.</li>
+  <li><strong>RAM:</strong> 32 GB recomendados. <strong>Disco:</strong> SSD NVMe de 500 GB o más (cada modelo ocupa entre 1 y 25 GB, más copias y documentos).</li>
+  <li><strong>Red:</strong> cable, IP fija o reservada en el DHCP y un nombre DNS interno.</li>
+  <li><strong>Alimentación:</strong> fuente con margen para la GPU y un SAI pequeño que evite corrupciones por cortes de luz.</li>
+</ul>
+
+<h3>2.2. Qué modelo cabe en cada tarjeta</h3>
+<p>Tamaños de descarga por defecto (cuantización Q4) comprobados en la biblioteca de Ollama el 4 de diciembre de 2026. A la cifra del modelo hay que sumarle la memoria del contexto de cada conversación simultánea.</p>
+<table>
+  <thead><tr><th>VRAM</th><th>Modelo sugerido</th><th>Ocupa</th><th>Punto de partida</th></tr></thead>
+  <tbody>
+    <tr><td>8 GB</td><td>qwen3.5:4b</td><td>3,3 GB</td><td>Contexto 16k, 2 en paralelo</td></tr>
+    <tr><td>12 GB</td><td>qwen3.5:9b</td><td>6,6 GB</td><td>Contexto 16k, 2 en paralelo</td></tr>
+    <tr><td>16 GB</td><td>qwen3.5:9b</td><td>6,6 GB</td><td>Contexto 16k, 4 en paralelo</td></tr>
+    <tr><td>24 GB</td><td>qwen3.8:27b (calidad) o qwen3.5:9b (más usuarios)</td><td>18 GB / 6,6 GB</td><td>27b: 16k y 2 en paralelo · 9b: hasta 6–8 en paralelo</td></tr>
+    <tr><td>32 GB</td><td>qwen3.8:27b o qwen3.6:35b-a3b</td><td>18 GB / 23 GB</td><td>35b-a3b es un modelo MoE con 3B parámetros activos: rápido</td></tr>
+    <tr><td>48 GB o más</td><td>Dos modelos a la vez: 9b para alumnado y 27b para profesorado</td><td>variable</td><td>Medir con la prueba de carga</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja aviso"><strong>Aviso</strong> qwen3.6:35b-a3b ocupa 23 GB solo en pesos: no cabe en una GPU de 24 GB una vez sumado el contexto. En 24 GB, la alternativa de más calidad es qwen3.8:27b (18 GB).</div>
+
+<h3>2.3. Cuántos usuarios a la vez</h3>
+<p>Ollama procesa por defecto una petición por modelo a la vez en GPUs NVIDIA; el resto esperan en cola. Se puede subir con <code>OLLAMA_NUM_PARALLEL</code>, pero cada hueco paralelo multiplica la memoria del contexto: 16k de contexto con 4 en paralelo equivale a reservar 64k.</p>
+<p>No todos los usuarios conectados escriben a la vez. Con un grupo de 25 en clase suelen coincidir entre 4 y 8 peticiones; en una práctica de programación contra la API pueden coincidir muchas más, porque los programas preguntan en bucle. Para el alumnado, un modelo de 9B con muchos huecos paralelos suele dar mejor experiencia que uno de 27B con dos. El capítulo 14 explica cómo medirlo con vuestro equipo.</p>
+<div class="aviso-caja nota"><strong>Nota</strong> Los modelos Qwen 3.x pueden «razonar» antes de responder. Mejora las respuestas difíciles pero alarga la espera. Para el uso general del alumnado conviene desactivarlo (11.3) y reservarlo para un modelo de profesorado.</div>
+
+<h3>2.4. Si hay que comprar la tarjeta</h3>
+<p>Orientación por rangos, sin marcas ni precios, que cambian cada mes. Lo que hay que mirar es la VRAM, el consumo y que quepa físicamente en la caja.</p>
+<table>
+  <thead><tr><th>Rango</th><th>Ejemplos de clase de tarjeta</th><th>Para qué alcanza</th></tr></thead>
+  <tbody>
+    <tr><td>16 GB</td><td>Gama media de consumo con 16 GB</td><td>Modelo 9B para un grupo; piloto y centros pequeños</td></tr>
+    <tr><td>24 GB</td><td>Gama alta de consumo de generaciones anteriores (también de segunda mano)</td><td>27B para calidad o 9B con muchos usuarios; la opción con mejor equilibrio</td></tr>
+    <tr><td>32 GB</td><td>Gama alta de consumo actual</td><td>27B con más paralelismo o modelos MoE de 35B</td></tr>
+    <tr><td>48 GB o más</td><td>Tarjetas profesionales de estación de trabajo</td><td>Varios modelos cargados a la vez y uso intensivo de la API</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Las tarjetas de gama alta consumen entre 350 y 600 W en carga. Comprueba la potencia y los conectores de la fuente de alimentación antes de comprar.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c3">
+<h2><span class="num">3</span> Antes de empezar</h2>
+
+<h3>3.1. Datos que hay que reunir</h3>
+<p>Rellena esta tabla antes de la Fase 1 y guárdala junto a la bitácora. Todos los comandos del manual usan estos valores.</p>
+<table>
+  <thead><tr><th>Dato</th><th>Ejemplo</th><th>Quién lo facilita</th></tr></thead>
+  <tbody>
+    <tr><td><code>IP_DEL_SERVIDOR</code></td><td>192.168.10.50</td><td>Responsable de red (IP fija o reserva DHCP)</td></tr>
+    <tr><td>Nombre DNS interno (<code>harrobia.CENTRO.eus</code>)</td><td>harrobia.ikastola.eus</td><td>Responsable de red. Evitar nombres acabados en <code>.local</code></td></tr>
+    <tr><td><code>RED_ADMIN</code></td><td>192.168.10.0/24</td><td>Subred de los equipos TIC</td></tr>
+    <tr><td><code>RED_CENTRO</code></td><td>192.168.0.0/16</td><td>Todas las subredes de aulas, profesorado y wifi del centro</td></tr>
+    <tr><td>Correo del administrador</td><td>admin-harrobia@CENTRO.eus</td><td>Equipo TIC (cuenta de servicio, no personal)</td></tr>
+    <tr><td>Destino de la copia externa</td><td>NAS del centro</td><td>Equipo TIC</td></tr>
+    <tr><td>Cómo se distribuyen certificados</td><td>GPO de dominio, Google Admin, a mano</td><td>Equipo TIC</td></tr>
+    <tr><td>Contacto del DPD</td><td>—</td><td>Dirección</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2. Material</h3>
+<ul>
+  <li>El servidor con la GPU instalada, conectado por cable y a un SAI.</li>
+  <li>Un USB de 8 GB o más para la instalación, y un monitor y teclado <strong>solo para la instalación</strong>.</li>
+  <li>El PC de administración con cliente SSH (en Windows 10/11 ya viene incluido en PowerShell).</li>
+</ul>
+
+<h3>3.3. Ruta de implantación</h3>
+<table>
+  <thead><tr><th>Fase</th><th>Contenido</th><th>Capítulo</th><th>Tiempo orientativo</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Ubuntu Server, red, SSH y actualizaciones automáticas</td><td>4</td><td>1 h</td></tr>
+    <tr><td>2</td><td>Driver NVIDIA</td><td>5</td><td>30 min</td></tr>
+    <tr><td>3</td><td>Ollama y ajustes del servicio</td><td>6</td><td>20 min</td></tr>
+    <tr><td>4</td><td>Modelos de chat y de documentos</td><td>7</td><td>30 min (según conexión)</td></tr>
+    <tr><td>5</td><td>Open WebUI</td><td>8</td><td>30 min</td></tr>
+    <tr><td>6</td><td>HTTPS con Caddy</td><td>9</td><td>20 min</td></tr>
+    <tr><td>7</td><td>Cortafuegos y endurecimiento</td><td>10</td><td>20 min</td></tr>
+    <tr><td>8</td><td>Grupos, modelos, instrucciones y documentos</td><td>11</td><td>2 h</td></tr>
+    <tr><td>9</td><td>Acceso desde los equipos de aula y API</td><td>12</td><td>1–3 h</td></tr>
+    <tr><td>10</td><td>Copias de seguridad</td><td>13</td><td>30 min</td></tr>
+    <tr><td>11</td><td>Prueba de carga y piloto</td><td>14</td><td>4 semanas</td></tr>
+    <tr><td>—</td><td>Protección de datos (en paralelo desde el primer día)</td><td>15</td><td>—</td></tr>
+    <tr><td>—</td><td>Euskera y Hermes Agent</td><td>16 y 17</td><td>—</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ================================================================ -->
+<section id="c4">
+<h2><span class="num">4</span> Fase 1 · Ubuntu Server 24.04 LTS</h2>
+
+<h3>4.1. Preparar el equipo</h3>
+<ol>
+  <li>Descarga la ISO de Ubuntu Server 24.04 LTS desde <a href="https://ubuntu.com/download/server">ubuntu.com/download/server</a> y grábala en el USB (con Rufus o balenaEtcher en Windows).</li>
+  <li>En la BIOS/UEFI: desactiva <strong>Secure Boot</strong> (simplifica el driver NVIDIA), activa <strong>«Restore on AC power loss»</strong> (arranque tras un corte de luz) y pon contraseña a la BIOS.</li>
+  <li>Arranca desde el USB.</li>
+</ol>
+
+<h3>4.2. Instalación</h3>
+<ol>
+  <li>Idioma: el que prefiráis; teclado: <em>Spanish</em>.</li>
+  <li>Tipo de instalación: <strong>Ubuntu Server</strong> (no la variante <em>minimized</em>).</li>
+  <li>Red: configura la IP fija (<code>IP_DEL_SERVIDOR</code>) o deja DHCP si la reserva ya está hecha.</li>
+  <li>Disco: usa el disco entero con LVM (opción por defecto). Comprueba en el resumen que la partición raíz ocupa todo el espacio: si el instalador deja espacio libre en el grupo LVM, amplíalo ahí mismo.</li>
+  <li>Perfil: nombre del servidor <code>harrobia</code>, usuario <code>admin</code> con contraseña robusta.</li>
+  <li>Marca <strong>Install OpenSSH server</strong>. No instales <em>snaps</em> adicionales.</li>
+  <li>Al terminar, retira el USB y reinicia. A partir de aquí el monitor ya no hace falta: todo se hace por SSH.</li>
+</ol>
+
+<h3>4.3. Primera conexión y actualizaciones</h3>
+<pre data-donde="PC de administración"><code>ssh admin@IP_DEL_SERVIDOR</code></pre>
+<pre data-donde="servidor"><code>sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo timedatectl set-timezone Europe/Madrid
+sudo apt install -y unattended-upgrades curl ca-certificates htop
+sudo dpkg-reconfigure -plow unattended-upgrades     # responde «Sí»
+sudo reboot</code></pre>
+<p>Para no repetir direcciones largas, guarda en tu sesión dos variables que el resto del manual utiliza: la dirección del repositorio y el nombre DNS del servidor (sustituye el valor de <code>DNS</code> por el vuestro).</p>
+<pre data-donde="servidor"><code>cat &gt;&gt; ~/.bashrc &lt;&lt;'EOF'
+export R=https://raw.githubusercontent.com/igorhermoso1/Harrob-IA/main
+export DNS=harrobia.CENTRO.eus
+EOF
+source ~/.bashrc
+echo "$R  $DNS"</code></pre>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Tras el reinicio vuelves a entrar por SSH, <code>timedatectl</code> muestra la zona Europe/Madrid y <code>echo "$R $DNS"</code> muestra los dos valores.</div>
+<div class="aviso-caja nota"><strong>Nota</strong> Ubuntu 26.04 LTS también existe y NVIDIA lo soporta. Este manual usa 24.04 porque todos los pasos están contrastados con ella; con 26.04 los comandos son los mismos salvo los nombres concretos de paquetes del driver.</div>
+
+<h3>4.4. Acceso por clave SSH</h3>
+<p>Desde el PC de administración, crea una clave y cópiala al servidor:</p>
+<pre data-donde="PC de administración"><code>ssh-keygen -t ed25519 -C "admin-harrobia"
+ssh-copy-id admin@IP_DEL_SERVIDOR
+ssh admin@IP_DEL_SERVIDOR          # debe entrar sin pedir contraseña</code></pre>
+<p>En Windows, <code>ssh-copy-id</code> no existe. Usa esta línea en PowerShell en su lugar:</p>
+<pre data-donde="PC de administración"><code>type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh admin@IP_DEL_SERVIDOR "mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys"</code></pre>
+<p>Cuando la clave funcione, desactiva el acceso con contraseña:</p>
+<pre data-donde="servidor"><code>sudo curl -fsSL "$R/servidor/sshd-harrobia.conf" -o /etc/ssh/sshd_config.d/10-harrobia.conf
+sudo sshd -t &amp;&amp; sudo systemctl restart ssh</code></pre>
+<div class="aviso-caja aviso"><strong>Aviso</strong> No cierres la sesión actual hasta comprobar, desde <strong>otra</strong> terminal, que sigues entrando con la clave. Si <code>sshd -t</code> muestra un error, corrígelo antes de reiniciar el servicio.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>sudo sshd -T | grep -i passwordauthentication</code> devuelve <code>passwordauthentication no</code>. El fichero se llama <code>10-…</code> a propósito: se lee antes que el <code>50-cloud-init.conf</code> que crea el instalador y por eso prevalece.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c5">
+<h2><span class="num">5</span> Fase 2 · Driver NVIDIA</h2>
+<pre data-donde="servidor"><code>sudo apt install -y ubuntu-drivers-common
+sudo ubuntu-drivers devices          # muestra la GPU y el driver recomendado
+sudo ubuntu-drivers --gpgpu install
+sudo reboot</code></pre>
+<p>Tras el reinicio:</p>
+<pre data-donde="servidor"><code>nvidia-smi</code></pre>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>nvidia-smi</code> muestra el modelo de la tarjeta, la versión del driver y la VRAM total. Si no aparece, no sigas.</div>
+<h4>Problemas habituales</h4>
+<ul>
+  <li><strong>Secure Boot activo:</strong> el módulo pide registrar una clave MOK al reiniciar. Desactiva Secure Boot o completa el registro en la pantalla azul del arranque (necesita monitor una vez).</li>
+  <li><strong>«Driver/library version mismatch»:</strong> suele aparecer tras una actualización automática del driver. Se resuelve reiniciando.</li>
+  <li><strong>GPU muy reciente:</strong> las generaciones nuevas requieren la variante <code>-open</code> del driver; <code>ubuntu-drivers</code> la elige sola. Compruébalo con <code>ubuntu-drivers devices</code>.</li>
+</ul>
+<div class="aviso-caja nota"><strong>Nota</strong> Las actualizaciones automáticas pueden instalar un driver nuevo que no se activa hasta reiniciar. El reinicio se hace en la ventana de mantenimiento semanal (capítulo 18).</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c6">
+<h2><span class="num">6</span> Fase 3 · Ollama</h2>
+
+<h3>6.1. Instalación</h3>
+<pre data-donde="servidor"><code>curl -fsSL https://ollama.com/install.sh | sh
+ollama -v
+systemctl status ollama --no-pager
+curl http://127.0.0.1:11434          # responde: Ollama is running</code></pre>
+<p>El script instala Ollama como servicio del sistema: arranca solo con el equipo y se ejecuta con el usuario de sistema <code>ollama</code>.</p>
+
+<h3>6.2. Ajustes del servicio</h3>
+<p>Las variables se fijan en el propio servicio, no con <code>export</code> en la terminal. El fichero del repositorio equivale a lo que crea <code>sudo systemctl edit ollama.service</code>, pero es reproducible:</p>
+<pre data-donde="servidor"><code>sudo mkdir -p /etc/systemd/system/ollama.service.d
+sudo curl -fsSL "$R/servidor/ollama-harrobia.conf" -o /etc/systemd/system/ollama.service.d/harrobia.conf
+sudo systemctl daemon-reload
+sudo systemctl restart ollama
+systemctl show ollama --property=Environment --no-pager</code></pre>
+<table>
+  <thead><tr><th>Variable</th><th>Valor</th><th>Para qué</th></tr></thead>
+  <tbody>
+    <tr><td><code>OLLAMA_KEEP_ALIVE</code></td><td>24h</td><td>Mantiene el modelo en la GPU; por defecto se descarga a los 5 minutos y la siguiente pregunta tarda en arrancar</td></tr>
+    <tr><td><code>OLLAMA_CONTEXT_LENGTH</code></td><td>16384</td><td>Por defecto Ollama asigna 4k con menos de 24 GiB de VRAM: muy poco para documentos</td></tr>
+    <tr><td><code>OLLAMA_NUM_PARALLEL</code></td><td>2 (ajustar)</td><td>Peticiones simultáneas por modelo; por defecto 1 en NVIDIA. Cada una suma su contexto</td></tr>
+    <tr><td><code>OLLAMA_MAX_LOADED_MODELS</code></td><td>2</td><td>Chat y embeddings cargados a la vez sin expulsarse</td></tr>
+    <tr><td><code>OLLAMA_FLASH_ATTENTION</code></td><td>1</td><td>Necesario para comprimir la caché de contexto</td></tr>
+    <tr><td><code>OLLAMA_KV_CACHE_TYPE</code></td><td>q8_0</td><td>La caché del contexto ocupa la mitad que en f16 con pérdida mínima</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja aviso"><strong>Aviso</strong> No añadas nunca <code>OLLAMA_HOST=0.0.0.0</code>. Ollama escucha por defecto solo en 127.0.0.1:11434 y no tiene autenticación: abierto a la red, cualquiera podría usar o borrar modelos saltándose Open WebUI.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>ss -tlnp | grep 11434</code> muestra <code>127.0.0.1:11434</code> (nunca <code>0.0.0.0</code> ni <code>*</code>).</div>
+<h4>Modelos en otro disco (opcional)</h4>
+<pre data-donde="servidor"><code>sudo mkdir -p /srv/ollama-models &amp;&amp; sudo chown -R ollama:ollama /srv/ollama-models
+sudo sed -i 's|^# Environment="OLLAMA_MODELS|Environment="OLLAMA_MODELS|' /etc/systemd/system/ollama.service.d/harrobia.conf
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</code></pre>
+</section>
+
+<!-- ================================================================ -->
+<section id="c7">
+<h2><span class="num">7</span> Fase 4 · Modelos</h2>
+
+<h3>7.1. Modelo de chat</h3>
+<p>Elige el modelo según la tabla 2.2. Ejemplo para una tarjeta de 24 GB:</p>
+<pre data-donde="servidor"><code>ollama pull qwen3.8:27b
+ollama run qwen3.8:27b --verbose
+&gt;&gt;&gt; Azaldu labur zer den fotosintesia.
+&gt;&gt;&gt; /bye
+ollama ps</code></pre>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> <code>ollama ps</code> muestra <code>100% GPU</code> en la columna PROCESSOR. Si aparece un reparto CPU/GPU, el modelo o el contexto no caben: baja de modelo, de contexto o de <code>OLLAMA_NUM_PARALLEL</code>.</div>
+<p>Con <code>--verbose</code>, Ollama muestra al final la velocidad (<em>eval rate</em>) en tokens por segundo. Apúntala en la bitácora: es la referencia de la prueba de carga.</p>
+<div class="aviso-caja nota"><strong>Nota</strong> Los nombres de los modelos cambian con frecuencia. Antes de instalar, confirma nombres y tamaños en <a href="https://ollama.com/library/qwen3.8">ollama.com/library/qwen3.8</a> y <a href="https://ollama.com/library/qwen3.5">ollama.com/library/qwen3.5</a>. Qwen3.5, Qwen3.6 y Qwen3.8 se distribuyen con licencia Apache 2.0.</div>
+
+<h3>7.2. Modelo para documentos (embeddings)</h3>
+<p>Open WebUI usa un modelo de embeddings para buscar en los documentos que se suban. El que trae por defecto se descarga de internet y está pensado para inglés; usaremos bge-m3, multilingüe, servido por el propio Ollama:</p>
+<pre data-donde="servidor"><code>ollama pull bge-m3
+curl -s http://127.0.0.1:11434/api/embed -d '{"model":"bge-m3","input":"Kaixo mundua"}' | head -c 200</code></pre>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> La respuesta empieza por <code>{"model":"bge-m3","embeddings":[[</code> seguido de números.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c8">
+<h2><span class="num">8</span> Fase 5 · Open WebUI</h2>
+
+<h3>8.1. Docker</h3>
+<pre data-donde="servidor"><code>sudo apt install -y docker.io docker-compose-v2
+sudo systemctl enable --now docker
+docker --version &amp;&amp; docker compose version</code></pre>
+<p>Si <code>apt</code> no encuentra <code>docker-compose-v2</code>, usa el repositorio oficial de Docker (<a href="https://docs.docker.com/engine/install/ubuntu/">docs.docker.com/engine/install/ubuntu</a>). No hace falta el NVIDIA Container Toolkit: Open WebUI no usa la GPU, solo habla con Ollama.</p>
+
+<h3>8.2. Ficheros del despliegue</h3>
+<pre data-donde="servidor"><code>sudo mkdir -p /opt/harrobia/data &amp;&amp; cd /opt/harrobia
+sudo curl -fsSL "$R/servidor/compose.yaml" -o compose.yaml
+sudo curl -fsSL "$R/servidor/env.example" -o .env
+sudo chmod 600 .env
+sudo sed -i "s/harrobia.CENTRO.eus/$DNS/g" compose.yaml
+grep -n "$DNS" compose.yaml          # deben aparecer dos líneas
+openssl rand -hex 32                 # copia el resultado
+sudo nano .env</code></pre>
+<p>En <code>.env</code> rellena los cuatro valores y guarda (Ctrl+O, Intro, Ctrl+X):</p>
+<table>
+  <thead><tr><th>Variable</th><th>Qué poner</th></tr></thead>
+  <tbody>
+    <tr><td><code>OWUI_VERSION</code></td><td>La última versión estable publicada en <a href="https://github.com/open-webui/open-webui/releases">github.com/open-webui/open-webui/releases</a> (v0.13.5 a fecha de este manual)</td></tr>
+    <tr><td><code>WEBUI_SECRET_KEY</code></td><td>La cadena generada con <code>openssl rand -hex 32</code></td></tr>
+    <tr><td><code>WEBUI_ADMIN_EMAIL</code></td><td>Correo de la cuenta de administración (cuenta de servicio)</td></tr>
+    <tr><td><code>WEBUI_ADMIN_PASSWORD</code></td><td>Contraseña temporal, larga y única; se borra tras el primer arranque</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja aviso"><strong>Aviso</strong> El fichero <code>.env</code> contiene secretos. Nunca se comparte, nunca se sube al repositorio y conserva siempre los permisos 600.</div>
+
+<h3>8.3. Qué configura compose.yaml</h3>
+<table>
+  <thead><tr><th>Ajuste</th><th>Por qué</th></tr></thead>
+  <tbody>
+    <tr><td>Versión fijada (<code>OWUI_VERSION</code>)</td><td>Una actualización nunca cambia el sistema sin que lo decidáis</td></tr>
+    <tr><td><code>network_mode: host</code> + <code>HOST 127.0.0.1</code></td><td>Open WebUI alcanza a Ollama en localhost sin exponerlo, y solo Caddy habla con Open WebUI</td></tr>
+    <tr><td><code>WEBUI_ADMIN_EMAIL / PASSWORD</code></td><td>Crea el administrador en el primer arranque y cierra el registro. Sin esto, la primera persona que abra la web se convierte en administradora</td></tr>
+    <tr><td><code>ENABLE_SIGNUP false</code> · <code>DEFAULT_USER_ROLE pending</code></td><td>Nadie se registra solo; si algún día se abre el registro, las cuentas nuevas esperan aprobación</td></tr>
+    <tr><td><code>JWT_EXPIRES_IN 8h</code> · cookies seguras</td><td>En un PC de aula compartido la sesión no sobrevive a la jornada. Por defecto duraría 4 semanas</td></tr>
+    <tr><td><code>CORS_ALLOW_ORIGIN</code> y <code>WEBUI_URL</code></td><td>Solo la dirección oficial de HarrobIA puede usar la interfaz desde un navegador</td></tr>
+    <tr><td><code>ENABLE_ADMIN_CHAT_ACCESS / EXPORT false</code></td><td>Los administradores no leen chats ajenos desde la interfaz (por defecto sí podrían). Decisión a validar con el DPD</td></tr>
+    <tr><td><code>ENABLE_API_KEYS true</code> · permiso por defecto <code>false</code></td><td>La API existe, pero solo la usa el grupo al que se le conceda (12.4)</td></tr>
+    <tr><td>RAG con Ollama + <code>OFFLINE_MODE</code></td><td>Sin descargas desde internet ni comprobaciones de versión</td></tr>
+    <tr><td>Telemetría desactivada</td><td>Coherencia con el principio de no enviar datos fuera</td></tr>
+    <tr><td>Carpeta <code>./data</code></td><td>Base de datos, documentos y ficheros en <code>/opt/harrobia/data</code>: la copia de seguridad es una carpeta</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Muchas de estas variables son <em>persistentes</em>: Open WebUI las lee solo en el primer arranque y las guarda en su base de datos. Después, cambiarlas en <code>compose.yaml</code> no tiene efecto; se cambian en <strong>Panel de administración › Ajustes</strong>. Por eso hay que revisar el fichero antes de arrancar.</div>
+
+<h3>8.4. Primer arranque</h3>
+<pre data-donde="servidor"><code>cd /opt/harrobia
+sudo docker compose up -d
+sudo docker compose logs -f          # espera a que termine de arrancar y sal con Ctrl+C
+curl -s http://127.0.0.1:8080/health # responde {"status":true}
+ss -tlnp | grep 8080                 # debe mostrar 127.0.0.1:8080</code></pre>
+<p>Cuando arranque bien, borra la contraseña temporal del fichero (la cuenta ya existe); se cambiará desde la web en cuanto haya HTTPS:</p>
+<pre data-donde="servidor"><code>sudo sed -i '/^WEBUI_ADMIN_PASSWORD=/d' /opt/harrobia/.env</code></pre>
+<div class="aviso-caja nota"><strong>Nota</strong> Si <code>ss</code> muestra <code>0.0.0.0:8080</code>, la variable <code>HOST</code> no se ha aplicado en tu versión. No es grave porque el cortafuegos (capítulo 10) bloquea el 8080, pero anótalo en la bitácora.</div>
+
+<h3>8.5. Por qué no el puerto 3000 de la documentación</h3>
+<p>La guía rápida oficial publica Open WebUI en el puerto 3000 y lo conecta a Ollama mediante <code>host.docker.internal</code>, lo que obliga a abrir Ollama fuera de localhost. Con <code>network_mode: host</code> no hace falta: Open WebUI y Ollama se ven en 127.0.0.1 y ninguno queda expuesto.</p>
+
+<h3>8.6. Licencia y nombre «HarrobIA»</h3>
+<p>Desde la versión 0.6.6, la licencia de Open WebUI prohíbe quitar u ocultar su marca (nombre y logotipo) en despliegues de más de 50 usuarios en 30 días, salvo permiso escrito o licencia empresarial. HarrobIA superará ese umbral.</p>
+<div class="aviso-caja decision"><strong>Decisión</strong> «HarrobIA» se usa como nombre del servicio manteniendo visible la marca Open WebUI, que la propia interfaz muestra junto al nombre. No se sustituye su logotipo ni se oculta su nombre. Para una marca propia completa habría que pedir permiso, contratar la licencia empresarial o usar otra interfaz (opción D).</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c9">
+<h2><span class="num">9</span> Fase 6 · HTTPS con Caddy</h2>
+<p>Sin HTTPS, las contraseñas del alumnado viajarían sin cifrar por la red del centro. Caddy hace de puerta de entrada en el puerto 443 y reenvía a Open WebUI.</p>
+
+<h3>9.1. Nombre DNS</h3>
+<p>El responsable de red debe crear el registro DNS interno <code>harrobia.CENTRO.eus → IP_DEL_SERVIDOR</code>. Compruébalo desde el PC de administración con <code>nslookup harrobia.CENTRO.eus</code>.</p>
+
+<h3>9.2. Instalación y configuración</h3>
+<pre data-donde="servidor"><code>sudo apt install -y caddy
+sudo curl -fsSL "$R/servidor/Caddyfile" -o /etc/caddy/Caddyfile
+sudo sed -i "s/harrobia.CENTRO.eus/$DNS/" /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy</code></pre>
+<p><code>tls internal</code> hace que Caddy cree su propia autoridad de certificación y firme con ella el certificado del servidor. Para que los navegadores no muestren avisos hay que instalar su <strong>certificado raíz</strong> en los equipos del centro (capítulo 12). Déjalo preparado para copiarlo:</p>
+<pre data-donde="servidor"><code>sudo cp /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt ~/harrobia-raiz.crt
+sudo chown admin: ~/harrobia-raiz.crt
+openssl x509 -in ~/harrobia-raiz.crt -noout -subject -enddate</code></pre>
+<pre data-donde="PC de administración"><code>scp admin@IP_DEL_SERVIDOR:harrobia-raiz.crt .</code></pre>
+<div class="aviso-caja nota"><strong>Nota</strong> En el registro de Caddy puede aparecer un aviso de que no ha podido instalar la raíz en el almacén del sistema. Es normal: el servicio no tiene permisos para ello y no lo necesita. El certificado raíz dura diez años; el del servidor se renueva solo.</div>
+<table>
+  <thead><tr><th>Opción de certificado</th><th>Ventaja</th><th>Inconveniente</th></tr></thead>
+  <tbody>
+    <tr><td><code>tls internal</code> (por defecto)</td><td>Funciona sin internet ni dominio público</td><td>Hay que distribuir el certificado raíz a los equipos</td></tr>
+    <tr><td>Certificado del centro o del Departamento</td><td>Sin avisos si la entidad ya está en los equipos</td><td>Sustituir <code>tls internal</code> por <code>tls /etc/caddy/cert.pem /etc/caddy/key.pem</code></td></tr>
+    <tr><td>Let's Encrypt con desafío DNS</td><td>Certificado público sin exponer el servidor</td><td>Requiere dominio público y una versión de Caddy con el módulo del proveedor DNS</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Desde el PC de administración, con el certificado raíz ya instalado (12.1), <code>https://harrobia.CENTRO.eus</code> abre la pantalla de inicio de sesión con el candado del navegador. Entra con la cuenta de administración y <strong>cambia la contraseña</strong> en Ajustes › Cuenta.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c10">
+<h2><span class="num">10</span> Fase 7 · Cortafuegos y endurecimiento</h2>
+
+<h3>10.1. UFW</h3>
+<p>Sustituye <code>RED_ADMIN</code> y <code>RED_CENTRO</code> por vuestras subredes (capítulo 3).</p>
+<pre data-donde="servidor"><code>sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from RED_ADMIN to any port 22 proto tcp comment 'SSH admin'
+sudo ufw allow from RED_CENTRO to any port 443 proto tcp comment 'HarrobIA HTTPS'
+sudo ufw allow from RED_CENTRO to any port 80 proto tcp comment 'Redireccion a HTTPS'
+sudo ufw enable
+sudo ufw status verbose</code></pre>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Crea la regla de SSH <strong>antes</strong> de ejecutar <code>ufw enable</code> o perderás el acceso remoto. Con <code>network_mode: host</code>, Docker no añade reglas propias, así que UFW controla todos los puertos.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Desde un equipo de aula: <code>https://harrobia.CENTRO.eus</code> funciona; <code>http://IP_DEL_SERVIDOR:8080</code> y <code>http://IP_DEL_SERVIDOR:11434</code> no responden; SSH no responde fuera de <code>RED_ADMIN</code>.</div>
+
+<h3>10.2. Más medidas</h3>
+<ul>
+  <li>Actualizaciones de seguridad automáticas: activadas en la Fase 1.</li>
+  <li>Bloqueo de intentos repetidos contra SSH: <code>sudo apt install -y fail2ban</code> (funciona con la configuración por defecto).</li>
+  <li>Ubicación física: el servidor en un armario o sala cerrada; BIOS con contraseña.</li>
+  <li>Cuentas personales: si hay más de una persona administradora, cada una con su usuario y su clave SSH, nunca compartidas.</li>
+  <li>La cuenta de administración de Open WebUI no se usa para el día a día: el profesorado TIC usa su propia cuenta con rol de usuario y solo entra como administrador para gestionar. Si vuestra versión ofrece verificación en dos pasos, actívala en las cuentas de administración.</li>
+  <li>No se conectan a HarrobIA las funciones de agente de Open WebUI que dan terminal o acceso a un ordenador (Open Terminal, espacios de trabajo con carpeta) en el entorno del alumnado.</li>
+</ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="c11">
+<h2><span class="num">11</span> Fase 8 · Configurar HarrobIA</h2>
+
+<h3>11.1. Cuentas</h3>
+<ol>
+  <li>Crea las cuentas en <strong>Panel de administración › Usuarios</strong> o impórtalas por CSV (nombre, correo, contraseña inicial, rol <code>user</code>). Usa las direcciones del centro; no hacen falta más datos personales.</li>
+  <li>Entrega a cada persona su contraseña inicial por el canal habitual del centro y pide que la cambie en el primer acceso (Ajustes › Cuenta).</li>
+  <li>Más adelante se puede usar el inicio de sesión del centro (LDAP, o OAuth con Google Workspace o Microsoft 365). Exige un nombre DNS estable con HTTPS, y el proveedor de identidad pasa a gestionar el acceso: valóralo con el DPD.</li>
+</ol>
+
+<h3>11.2. Grupos y permisos</h3>
+<ul>
+  <li>Grupos: <strong>Profesorado</strong>, <strong>TIC</strong> y uno por ciclo o grupo de alumnado. Un grupo aparte, por ejemplo <strong>API-Programación</strong>, para quienes vayan a programar contra la API.</li>
+  <li>En <strong>Panel de administración › Ajustes › Usuarios</strong>, revisa los permisos por defecto: compartir chats, subida de archivos, chats temporales, borrado de chats, memorias, búsqueda web (desactivada: no hay internet) y claves API (desactivadas).</li>
+  <li>Los permisos se suman: una persona tiene todo lo que permita cualquiera de sus grupos. Por eso el permiso de claves API solo se activa en el grupo API-Programación.</li>
+</ul>
+
+<h3>11.3. El modelo «HarrobIA» para el alumnado</h3>
+<p>En <strong>Área de trabajo › Modelos</strong>, crea un modelo personalizado con estos datos:</p>
+<table>
+  <tbody>
+    <tr><th>Nombre</th><td>HarrobIA</td></tr>
+    <tr><th>Identificador (ID)</th><td><code>harrobia</code> (es el nombre que usarán los programas por la API)</td></tr>
+    <tr><th>Modelo base</th><td><code>qwen3.8:27b</code> o <code>qwen3.5:9b</code>, según el dimensionado</td></tr>
+    <tr><th>Visibilidad</th><td>Solo los grupos que correspondan. Oculta los modelos base al alumnado</td></tr>
+    <tr><th>Instrucción de sistema</th><td>La del fichero <a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/instruccion-sistema.txt">servidor/instruccion-sistema.txt</a>, reproducida abajo</td></tr>
+  </tbody>
+</table>
+<pre class="texto"><code>Eres HarrobIA, el asistente educativo de Harrobia Ikastola. Respondes en el idioma
+en que te escriben; si te escriben en euskera, respondes en euskera batua.
+Tus usuarios son alumnado (a menudo menor de edad) y profesorado de formación profesional.
+- Explica paso a paso y anima a razonar; no hagas las tareas evaluables por el
+  alumno, ayúdale a entender cómo hacerlas.
+- No pidas ni guardes datos personales. Si alguien los comparte, recuérdale
+  que no hace falta.
+- No generes contenido sexual, violento, discriminatorio ni peligroso.
+- Si alguien expresa malestar grave o riesgo, responde con calma y anímale a
+  hablar con su tutor, orientación o un adulto de confianza.
+- Si no sabes algo, dilo. No inventes datos ni fuentes.</code></pre>
+<ul>
+  <li>En <strong>Parámetros avanzados</strong> del modelo, desactiva el razonamiento (<em>think</em>) si las respuestas tardan demasiado y mide la diferencia con la prueba de carga.</li>
+  <li>Para el profesorado se puede crear <strong>«HarrobIA Pro»</strong> (ID <code>harrobia-pro</code>) con razonamiento activado y más contexto, si la VRAM lo permite.</li>
+</ul>
+<div class="aviso-caja nota"><strong>Nota</strong> La instrucción de sistema reduce mucho los usos inadecuados, pero no es un filtro infalible. La supervisión docente y las normas de uso (capítulo 15) siguen siendo necesarias.</div>
+
+<h3>11.4. Documentos del centro (RAG)</h3>
+<ul>
+  <li>Comprueba en <strong>Panel de administración › Ajustes › Documentos</strong> que el motor de embeddings es Ollama con el modelo <code>bge-m3</code>.</li>
+  <li>En <strong>Área de trabajo › Conocimiento</strong>, crea colecciones: Normativa, Protocolos, Temarios por departamento.</li>
+  <li>Asocia cada colección al modelo o al grupo que corresponda. HarrobIA citará esos documentos al responder.</li>
+  <li>No subas documentos con datos personales de alumnado o familias.</li>
+</ul>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Sube un PDF de prueba, pregunta algo que solo esté en él y comprueba que la respuesta lo cita.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c12">
+<h2><span class="num">12</span> Fase 9 · Acceso desde los equipos de aula</h2>
+<p>Esta fase convierte el servidor en un servicio que el alumnado usa desde su puesto sin avisos, sin configuraciones manuales y sin riesgo de que un compañero herede su sesión.</p>
+
+<h3>12.1. Instalar el certificado raíz en los equipos</h3>
+<p>El fichero <code>harrobia-raiz.crt</code> obtenido en 9.2 se instala como <strong>entidad de certificación raíz de confianza</strong>. Elige el método según cómo gestionéis los equipos.</p>
+
+<h4>Windows en dominio (recomendado): directiva de grupo</h4>
+<ol>
+  <li>En el controlador de dominio abre <strong>Administración de directivas de grupo</strong> y crea una GPO, por ejemplo «HarrobIA – certificado», vinculada a las unidades organizativas de los equipos de aula y profesorado.</li>
+  <li>Edítala: <strong>Configuración del equipo › Directivas › Configuración de Windows › Configuración de seguridad › Directivas de clave pública › Entidades de certificación raíz de confianza</strong>.</li>
+  <li>Botón derecho › <strong>Importar</strong> y selecciona <code>harrobia-raiz.crt</code>.</li>
+  <li>En un equipo de prueba ejecuta <code>gpupdate /force</code> y reinicia el navegador.</li>
+</ol>
+
+<h4>Windows sin dominio: script</h4>
+<p>Copia <a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/clientes/instalar-certificado.ps1">clientes/instalar-certificado.ps1</a> y <code>harrobia-raiz.crt</code> a la misma carpeta y ejecuta en PowerShell como administrador:</p>
+<pre data-donde="equipo de aula"><code>powershell -ExecutionPolicy Bypass -File .\instalar-certificado.ps1</code></pre>
+<p>Chrome y Edge usan el almacén de Windows. Firefox también, siempre que tenga activada la opción <code>security.enterprise_roots.enabled</code>, que viene activa por defecto en Windows.</p>
+
+<h4>Equipos con Ubuntu u otra distribución Linux</h4>
+<pre data-donde="equipo de aula"><code>sudo cp harrobia-raiz.crt /usr/local/share/ca-certificates/harrobia-raiz.crt
+sudo update-ca-certificates</code></pre>
+<p>Firefox en Linux usa su propio almacén. Para que lo acepte en todos los perfiles, crea <code>/etc/firefox/policies/policies.json</code> (en la versión snap, <code>/etc/firefox/policies/</code> también es válida):</p>
+<pre data-donde="equipo de aula"><code>{
+  "policies": {
+    "Certificates": {
+      "ImportEnterpriseRoots": true,
+      "Install": ["/usr/local/share/ca-certificates/harrobia-raiz.crt"]
+    }
+  }
+}</code></pre>
+
+<h4>Chromebooks gestionados</h4>
+<p>En la consola de Google Admin: <strong>Dispositivos › Redes › Certificados</strong>, sube <code>harrobia-raiz.crt</code> en la unidad organizativa del alumnado y marca <strong>«Usar este certificado como autoridad de certificación HTTPS»</strong>.</p>
+
+<h4>Móviles y equipos personales</h4>
+<p>Se puede instalar a mano (Android: Ajustes › Seguridad › Cifrado y credenciales › Instalar certificado CA; iOS: perfil de configuración y activar la confianza en Ajustes › General › Información › Ajustes de confianza de certificados), pero el centro no debería pedir al alumnado que instale certificados en sus dispositivos personales. Si se quiere dar acceso desde ellos, la opción correcta es un certificado reconocido públicamente (9.2, Let's Encrypt con desafío DNS).</p>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> En un equipo de aula, <code>https://harrobia.CENTRO.eus</code> abre con el candado y sin avisos en todos los navegadores instalados.</div>
+
+<h3>12.2. Llevar HarrobIA al escritorio del alumnado</h3>
+<ul>
+  <li><strong>Acceso directo:</strong> por GPO (Configuración del usuario › Preferencias › Configuración de Windows › Accesos directos) crea un acceso «HarrobIA» de tipo URL a <code>https://harrobia.CENTRO.eus</code>, con el icono del centro.</li>
+  <li><strong>Favorito gestionado:</strong> las directivas <em>ManagedBookmarks</em> de Chrome y Edge añaden HarrobIA a la barra de favoritos de todos los equipos.</li>
+  <li><strong>Como aplicación:</strong> Open WebUI puede instalarse como aplicación web desde el propio navegador (icono de instalar en la barra de direcciones), con ventana propia.</li>
+</ul>
+
+<h3>12.3. Equipos compartidos: que nadie herede la sesión de otro</h3>
+<p>En un aula, el siguiente alumno se sienta en el mismo puesto. Tres capas de protección:</p>
+<ol>
+  <li><strong>Sesiones cortas.</strong> El servidor ya caduca las sesiones a las 8 horas (<code>JWT_EXPIRES_IN</code>). Se puede reducir en Panel de administración › Ajustes › General.</li>
+  <li><strong>Navegador que olvida al cerrar.</strong> Por directiva: en Edge, <em>ClearBrowsingDataOnExit</em>; en Chrome, <em>ClearBrowsingDataOnExitList</em> (cookies y datos de sitios). En aulas muy compartidas, el modo invitado forzado (<em>BrowserGuestModeEnforced</em> en Chrome) es la opción más sencilla.</li>
+  <li><strong>Norma de uso.</strong> Al terminar: menú de usuario › <strong>Cerrar sesión</strong>. Se enseña el primer día y se recuerda en las normas del aula.</li>
+</ol>
+<div class="aviso-caja aviso"><strong>Aviso</strong> No guardéis contraseñas de HarrobIA en el navegador de los equipos de aula. Desactivad el gestor de contraseñas por directiva (<em>PasswordManagerEnabled</em> = desactivado) en esas unidades organizativas.</div>
+
+<h3>12.4. Programar contra HarrobIA (API)</h3>
+<p>El alumnado de los ciclos de informática puede usar HarrobIA desde sus programas, igual que usaría un servicio comercial, pero sin que nada salga del centro. Open WebUI ofrece una API compatible con la de OpenAI, protegida por la misma puerta HTTPS y por una clave personal.</p>
+<h4>Activación (equipo TIC)</h4>
+<ol>
+  <li>Añade al alumnado correspondiente al grupo <strong>API-Programación</strong> y activa en ese grupo el permiso <strong>Claves API</strong>.</li>
+  <li>Opcional, recomendado: en <strong>Panel de administración › Ajustes › General</strong>, activa la restricción de rutas para claves API y permite solo <code>/api/models</code> y <code>/api/chat/completions</code>. Así una clave filtrada no sirve para nada más que preguntar.</li>
+</ol>
+<h4>Uso (alumnado)</h4>
+<ol>
+  <li>En HarrobIA: <strong>Ajustes › Cuenta › Claves API › Crear</strong>. La clave es personal, como una contraseña: no se escribe en el código ni se sube a repositorios.</li>
+  <li>Prueba rápida desde la terminal del equipo de aula:</li>
+</ol>
+<pre data-donde="equipo de aula"><code>curl https://harrobia.CENTRO.eus/api/chat/completions \
+  -H "Authorization: Bearer TU_CLAVE" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"harrobia","messages":[{"role":"user","content":"Kaixo! Zer da API bat?"}]}'</code></pre>
+<p>En Python, con la librería oficial de OpenAI y el ejemplo <a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/clientes/harrobia_cliente.py">clientes/harrobia_cliente.py</a>:</p>
+<pre data-donde="equipo de aula"><code>pip install openai
+set HARROBIA_URL=https://harrobia.CENTRO.eus/api
+set HARROBIA_API_KEY=TU_CLAVE
+set SSL_CERT_FILE=C:\ruta\harrobia-raiz.crt
+python harrobia_cliente.py "Explica qué es una lista enlazada"</code></pre>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Python y Node.js no usan el almacén de certificados de Windows: sin la variable <code>SSL_CERT_FILE</code> (Python) o <code>NODE_EXTRA_CA_CERTS</code> (Node.js) apuntando a <code>harrobia-raiz.crt</code> darán un error de certificado. La solución <strong>no</strong> es desactivar la verificación.</div>
+<p>Para asistentes de código en el editor (por ejemplo la extensión Continue de VS Code), se configura un proveedor compatible con OpenAI con estos tres datos: dirección <code>https://harrobia.CENTRO.eus/api</code>, modelo <code>harrobia</code> y la clave personal.</p>
+<div class="aviso-caja nota"><strong>Nota</strong> Un programa en bucle genera muchas más peticiones que una persona escribiendo. Antes de una práctica con toda la clase contra la API, repite la prueba de carga con ese número de peticiones y, si hace falta, planifica la práctica en horas de poco uso.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> El <code>curl</code> anterior devuelve un JSON con <code>"choices"</code> y la respuesta. Con una clave inventada devuelve un error 401.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c13">
+<h2><span class="num">13</span> Fase 10 · Copias de seguridad</h2>
+<p>Se copia lo que no se puede volver a descargar: la carpeta de datos de Open WebUI (usuarios, chats, documentos), la configuración y la autoridad de certificación de Caddy. Los modelos no se copian: se recuperan con <code>ollama pull</code>.</p>
+<pre data-donde="servidor"><code>sudo curl -fsSL "$R/servidor/harrobia-backup.sh" -o /usr/local/sbin/harrobia-backup.sh
+sudo chmod 750 /usr/local/sbin/harrobia-backup.sh
+sudo /usr/local/sbin/harrobia-backup.sh &amp;&amp; sudo ls -lh /srv/backups/harrobia</code></pre>
+<p>El script detiene Open WebUI unos segundos para que la base de datos quede coherente, comprime, comprueba que el archivo se puede leer y borra las copias de más de 14 días. Prográmalo cada noche a las 03:30:</p>
+<pre data-donde="servidor"><code>echo '30 3 * * * root /usr/local/sbin/harrobia-backup.sh &gt;&gt; /var/log/harrobia-backup.log 2&gt;&amp;1' | sudo tee /etc/cron.d/harrobia-backup</code></pre>
+
+<h3>13.1. Copia fuera del servidor</h3>
+<p>Una copia en el mismo disco no protege de una avería del disco. Para enviar cada copia al NAS del centro por SSH:</p>
+<pre data-donde="servidor"><code>sudo ssh-keygen -t ed25519 -N "" -f /root/.ssh/id_ed25519
+sudo ssh-copy-id -i /root/.ssh/id_ed25519.pub backup@nas.CENTRO.eus
+echo 'NAS_DEST=backup@nas.CENTRO.eus:/ruta/harrobia' | sudo tee /etc/default/harrobia-backup
+sudo /usr/local/sbin/harrobia-backup.sh</code></pre>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Las copias contienen el fichero <code>.env</code> y conversaciones. Se tratan como datos personales: acceso restringido, cifrado si salen del centro y mismo plazo de conservación que los chats.</div>
+<div class="aviso-caja comprobacion"><strong>Comprobación</strong> Una vez por trimestre se restaura una copia en otro equipo o en una carpeta de prueba y se comprueba que Open WebUI arranca con los usuarios y los chats. Una copia que nunca se ha restaurado no está comprobada. El resultado se anota en la bitácora.</div>
+<h4>Restaurar</h4>
+<pre data-donde="servidor"><code>cd /opt/harrobia &amp;&amp; sudo docker compose down
+sudo tar -xzf /srv/backups/harrobia/harrobia_FECHA.tar.gz -C /
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama caddy
+cd /opt/harrobia &amp;&amp; sudo docker compose up -d</code></pre>
+</section>
+
+<!-- ================================================================ -->
+<section id="c14">
+<h2><span class="num">14</span> Fase 11 · Prueba de carga y piloto</h2>
+<p>Antes de abrir HarrobIA a un grupo, mide cuánto tarda con varias preguntas a la vez. El script lanza N peticiones simultáneas a Ollama desde el propio servidor y valora el resultado:</p>
+<pre data-donde="servidor"><code>sudo curl -fsSL "$R/servidor/harrobia-carga.py" -o /usr/local/bin/harrobia-carga
+sudo chmod 755 /usr/local/bin/harrobia-carga
+harrobia-carga qwen3.8:27b 1
+harrobia-carga qwen3.8:27b 4
+harrobia-carga qwen3.8:27b 8</code></pre>
+<table>
+  <thead><tr><th>Resultado por petición</th><th>Valoración</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+    <tr><td>Más de 15 tokens/s y menos de 20 s</td><td>Fluida</td><td>Nada</td></tr>
+    <tr><td>8–15 tokens/s o 20–45 s</td><td>Aceptable</td><td>Vigilar en horas punta</td></tr>
+    <tr><td>Menos de 8 tokens/s o más de 45 s</td><td>Insuficiente</td><td>Subir <code>OLLAMA_NUM_PARALLEL</code> si sobra VRAM, usar un modelo más pequeño o valorar vLLM</td></tr>
+  </tbody>
+</table>
+<p>Mientras corre la prueba, en otra terminal: <code>watch -n1 nvidia-smi</code> (memoria y uso de la GPU) y <code>ollama ps</code> (debe seguir en 100 % GPU). Prueba con N igual a las peticiones simultáneas previstas (2.3) y anota los resultados en la bitácora.</p>
+
+<h3>14.1. Piloto</h3>
+<table>
+  <thead><tr><th>Semana</th><th>Quién</th><th>Objetivo</th></tr></thead>
+  <tbody>
+    <tr><td>1–2</td><td>3 o 4 docentes</td><td>Incidencias, calidad de respuestas y tiempos</td></tr>
+    <tr><td>3</td><td>Departamento de euskera</td><td>Prueba de euskera (capítulo 16) y ajuste de la instrucción de sistema</td></tr>
+    <tr><td>4</td><td>Un grupo de alumnado con su tutor presente</td><td>Uso real en aula, tras informar a las familias (capítulo 15)</td></tr>
+    <tr><td>Después</td><td>Resto de grupos, de forma progresiva</td><td>Repetir la prueba de carga si cambia el modelo o se suma un grupo de API</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ================================================================ -->
+<section id="c15">
+<h2><span class="num">15</span> Protección de datos y marco legal</h2>
+<p>Que todo sea local reduce mucho el riesgo (no hay transferencias a terceros ni a otros países), pero el centro sigue tratando datos personales de menores: cuentas, conversaciones y documentos. Este capítulo no sustituye al asesoramiento del delegado de protección de datos (DPD).</p>
+
+<h3>15.1. Antes de abrir al alumnado</h3>
+<table>
+  <thead><tr><th>Tarea</th><th>Responsable</th></tr></thead>
+  <tbody>
+    <tr><td>Consultar al DPD y documentar la base jurídica del tratamiento (función educativa)</td><td>Dirección + DPD</td></tr>
+    <tr><td>Incluir HarrobIA en el registro de actividades de tratamiento</td><td>Dirección + DPD</td></tr>
+    <tr><td>Valorar con el DPD si hace falta una evaluación de impacto (tecnología nueva y menores)</td><td>DPD</td></tr>
+    <tr><td>Informar a alumnado y familias: qué es, qué datos guarda, cuánto tiempo, quién accede</td><td>Dirección + tutorías</td></tr>
+    <tr><td>Si la base fuera el consentimiento: por debajo de 14 años lo dan madres, padres o tutores</td><td>DPD</td></tr>
+    <tr><td>Fijar plazo de conservación de chats (por ejemplo, fin de curso) y procedimiento de borrado</td><td>TIC + DPD</td></tr>
+    <tr><td>Decidir quién puede ver conversaciones y en qué casos (por defecto, nadie desde la interfaz)</td><td>Dirección + DPD</td></tr>
+    <tr><td>Normas de uso para alumnado y profesorado, integradas en las normas del centro (incluido cerrar sesión y no compartir claves API)</td><td>Claustro</td></tr>
+  </tbody>
+</table>
+<div class="aviso-caja nota"><strong>Nota</strong> Si la versión instalada de Open WebUI no ofrece borrado automático por antigüedad, el borrado se hace por procedimiento: al cierre del curso, el equipo TIC elimina los chats según lo acordado con el DPD y lo registra en la bitácora.</div>
+
+<h3>15.2. Reglamento europeo de IA</h3>
+<ul>
+  <li>El Ómnibus Digital sobre IA, en vigor desde el 27 de julio de 2026, retrasó al 2 de diciembre de 2027 las obligaciones de los sistemas de alto riesgo del Anexo III, que incluye usos en educación.</li>
+  <li>Son de alto riesgo, entre otros, los sistemas que deciden el acceso, evalúan resultados de aprendizaje o vigilan al alumnado en exámenes. HarrobIA no se usa para calificar, evaluar ni detectar copias sin un análisis previo de cumplimiento.</li>
+  <li>Como asistente de apoyo al aprendizaje, el uso previsto no entra en esas categorías. Aun así, conviene formar al personal y al alumnado en el uso responsable de la IA y revisar las obligaciones vigentes de alfabetización en IA.</li>
+</ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="c16">
+<h2><span class="num">16</span> Euskera</h2>
+<p>Qwen entiende y escribe euskera, pero su calidad no está garantizada y no hay una comparativa oficial que la mida para vuestro uso. Hay modelos específicos para euskera que conviene probar con los mismos textos.</p>
+<table>
+  <thead><tr><th>Modelo</th><th>Origen</th><th>Notas</th></tr></thead>
+  <tbody>
+    <tr><td>Latxa 3.1 8B Instruct</td><td>HiTZ (UPV/EHU), basado en Llama 3.1</td><td>Licencia de Llama 3.1. Según sus autores supera con holgura a Llama 3.1 8B Instruct en euskera (Belebele: 80,0 frente a 73,9). Hay cuantizaciones GGUF de terceros en Hugging Face</td></tr>
+    <tr><td>Latxa Qwen3 VL 2B / 4B</td><td>HiTZ, basado en Qwen3-VL</td><td>Pequeños y con visión (describir imágenes, leer texto de fotos). Puede requerir conversión a GGUF</td></tr>
+    <tr><td>Kimu 2B / 9B</td><td>Orai, basado en Gemma 2</td><td>Probado en GGUF con Ollama por la comunidad</td></tr>
+    <tr><td>Qwen 3.x</td><td>Alibaba</td><td>Modelo principal; mejor en razonamiento general y herramientas</td></tr>
+  </tbody>
+</table>
+<p>Para orientarse, el proyecto EvalEU (<a href="https://itzune.eus/evaleu">itzune.eus/evaleu</a>) publica una clasificación de modelos locales en euskera que incluye Latxa, Kimu, Qwen y Gemma. Conviene consultarla el día de la prueba porque cambia con cada modelo nuevo.</p>
+
+<h3>16.1. Importar un modelo GGUF a Ollama</h3>
+<pre data-donde="servidor"><code># Directamente desde Hugging Face (sustituye usuario, repositorio y cuantización):
+ollama pull hf.co/USUARIO/REPOSITORIO:Q4_K_M
+# O desde un fichero descargado:
+printf 'FROM /srv/gguf/modelo.gguf\n' &gt; /tmp/Modelfile
+ollama create latxa-8b -f /tmp/Modelfile
+ollama run latxa-8b</code></pre>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Descarga solo de repositorios con origen claro (HiTZ, Orai o cuantizadores conocidos) y revisa la licencia de la ficha antes de ofrecer el modelo en el centro.</div>
+
+<h3>16.2. Protocolo de prueba</h3>
+<ol>
+  <li>Prepara 20 preguntas reales en euskera: 5 de explicación de conceptos, 5 de redacción, 5 de corrección de textos y 5 sobre documentos del centro.</li>
+  <li>Usa la función de comparación de Open WebUI (dos modelos en la misma conversación) o dos ventanas para enviar las mismas preguntas a Qwen y al modelo vasco, sin decir a los evaluadores cuál es cuál.</li>
+  <li>Dos docentes de euskera puntúan de 1 a 5: corrección gramatical, naturalidad y exactitud del contenido.</li>
+  <li>Se decide con la media y se anota en la bitácora. Open WebUI permite ofrecer ambos modelos y elegir cuál ve cada grupo.</li>
+</ol>
+</section>
+
+<!-- ================================================================ -->
+<section id="c17">
+<h2><span class="num">17</span> Hermes Agent (opcional, solo equipo TIC)</h2>
+<p>Hermes Agent es un agente autónomo de código abierto de Nous Research. No es un modelo: usa Ollama como motor. A diferencia de un chat, ejecuta comandos, lee y escribe archivos, navega y guarda memoria entre sesiones. Es útil para tareas de administración, pero no para el alumnado.</p>
+
+<h3>17.1. Por qué no en el servidor del alumnado</h3>
+<ul>
+  <li>Por defecto ejecuta los comandos directamente en la máquina (backend local). Su documentación recomienda un backend aislado (Docker u otros) para producción.</li>
+  <li>Su API para Open WebUI expone un único agente con todas sus herramientas. Para varios usuarios, la documentación propone un perfil por usuario, cada uno con su puerto y su clave.</li>
+  <li>Necesita al menos 64.000 tokens de contexto. En una GPU de 24 GB, cargar Qwen con ese contexto desplaza al modelo del alumnado.</li>
+  <li>El backend Docker exige que el usuario de Hermes pertenezca al grupo <code>docker</code>, lo que equivale a permisos de administrador sobre el servidor.</li>
+</ul>
+<div class="aviso-caja decision"><strong>Decisión</strong> Hermes se instala en un PC del equipo TIC y usa el Ollama de HarrobIA a través de un túnel SSH. Ollama sigue cerrado a la red, el agente no corre en el servidor del alumnado y se usa fuera del horario lectivo o cuando la VRAM lo permita.</div>
+
+<h3>17.2. En el servidor: variante con 64k de contexto</h3>
+<p>Así el alumnado conserva 16k y solo Hermes usa 64k (los clientes compatibles con OpenAI no pueden fijar el contexto por petición, por eso se crea una variante):</p>
+<pre data-donde="servidor"><code>printf 'FROM qwen3.8:27b\nPARAMETER num_ctx 65536\n' &gt; /tmp/Modelfile-hermes
+ollama create qwen3.8-hermes -f /tmp/Modelfile-hermes</code></pre>
+
+<h3>17.3. En el PC del equipo TIC (Linux, macOS o WSL)</h3>
+<pre data-donde="PC de administración"><code># 1. Túnel: el puerto 11434 local llega al Ollama del servidor (dejar abierto)
+ssh -N -L 11434:127.0.0.1:11434 admin@harrobia.CENTRO.eus
+
+# 2. En otra terminal: instalar Hermes (script oficial) y configurarlo
+curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
+hermes setup
+#   Quick setup › More providers › Custom endpoint
+#   Base URL: http://localhost:11434/v1    API key: vacía o no-key
+#   Modelo:   qwen3.8-hermes
+
+# 3. Aislar los comandos y pedir aprobación
+hermes config set terminal.backend docker
+hermes config set approvals.mode manual
+hermes doctor</code></pre>
+<div class="aviso-caja aviso"><strong>Aviso</strong> No configures proveedores en la nube (OpenRouter, Nous Portal u otros) en este Hermes: dejaría de ser local. Si algún día se conecta a Open WebUI, la clave <code>API_SERVER_KEY</code> es obligatoria y el modelo resultante nunca se hace visible al alumnado.</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="c18">
+<h2><span class="num">18</span> Mantenimiento</h2>
+<table>
+  <thead><tr><th>Frecuencia</th><th>Tarea</th><th>Comando o lugar</th></tr></thead>
+  <tbody>
+    <tr><td>Cada intervención</td><td>Anotar qué, por qué, comprobación y pendientes</td><td>BITACORA.md</td></tr>
+    <tr><td>Diaria (automática)</td><td>Copia de seguridad</td><td><code>/etc/cron.d/harrobia-backup</code></td></tr>
+    <tr><td>Diaria (automática)</td><td>Parches de seguridad del sistema</td><td><code>unattended-upgrades</code></td></tr>
+    <tr><td>Semanal</td><td>Revisar copias y espacio en disco</td><td><code>tail /var/log/harrobia-backup.log; df -h</code></td></tr>
+    <tr><td>Semanal (ventana)</td><td>Reinicio si hay actualizaciones de kernel o driver</td><td><code>ls /var/run/reboot-required &amp;&amp; sudo reboot</code></td></tr>
+    <tr><td>Mensual</td><td>Actualizar Ollama</td><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td></tr>
+    <tr><td>Mensual o por seguridad</td><td>Actualizar Open WebUI (ver 18.1)</td><td><code>/opt/harrobia</code></td></tr>
+    <tr><td>Trimestral</td><td>Restaurar una copia de prueba; repetir la prueba de carga</td><td>Capítulos 13 y 14</td></tr>
+    <tr><td>Fin de curso</td><td>Borrado de chats según el plazo acordado; baja de cuentas y claves API</td><td>Panel de administración</td></tr>
+  </tbody>
+</table>
+
+<h3>18.1. Actualizar Open WebUI</h3>
+<ol>
+  <li>Lee las notas de la versión nueva en <a href="https://github.com/open-webui/open-webui/releases">github.com/open-webui/open-webui/releases</a>.</li>
+  <li>Haz una copia: <code>sudo /usr/local/sbin/harrobia-backup.sh</code>.</li>
+  <li>Cambia la versión en <code>/opt/harrobia/.env</code> y aplica:</li>
+</ol>
+<pre data-donde="servidor"><code>cd /opt/harrobia
+sudo sed -i 's/^OWUI_VERSION=.*/OWUI_VERSION=vX.Y.Z/' .env
+sudo docker compose pull &amp;&amp; sudo docker compose up -d
+curl -s http://127.0.0.1:8080/health</code></pre>
+<div class="aviso-caja aviso"><strong>Aviso</strong> Algunas versiones migran la base de datos y no permiten volver atrás sin restaurar la copia. Si estáis varias versiones por detrás, se sube de una en una.</div>
+
+<h3>18.2. Registros</h3>
+<pre data-donde="servidor"><code>journalctl -u ollama -f                             # Ollama
+cd /opt/harrobia &amp;&amp; sudo docker compose logs -f     # Open WebUI
+journalctl -u caddy -f                              # Caddy
+nvidia-smi                                          # GPU</code></pre>
+</section>
+
+<!-- ================================================================ -->
+<section id="c19">
+<h2><span class="num">19</span> Resolución de problemas</h2>
+<table>
+  <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr></thead>
+  <tbody>
+    <tr><td>La web no carga</td><td>Caddy, Open WebUI o cortafuegos</td><td><code>systemctl status caddy</code>; <code>curl 127.0.0.1:8080/health</code>; <code>sudo ufw status</code></td></tr>
+    <tr><td>Aviso de certificado en el navegador</td><td>Raíz de Caddy no instalada en ese equipo</td><td>Distribuir <code>harrobia-raiz.crt</code> (12.1)</td></tr>
+    <tr><td>Error de certificado en Python o Node.js</td><td>No usan el almacén de Windows</td><td><code>SSL_CERT_FILE</code> o <code>NODE_EXTRA_CA_CERTS</code> (12.4)</td></tr>
+    <tr><td>Un alumno aparece con la cuenta de otro</td><td>Sesión abierta en un PC compartido</td><td>Cerrar sesión; aplicar 12.3; reducir la duración de sesión</td></tr>
+    <tr><td>Cuenta en estado «pendiente»</td><td>Cuenta creada sin aprobar</td><td>Panel de administración › Usuarios › cambiar rol a <code>user</code></td></tr>
+    <tr><td>«No hay modelos» en el desplegable</td><td>Ollama parado, URL incorrecta o modelo no visible para el grupo</td><td><code>sudo systemctl restart ollama</code>; revisar Conexiones y la visibilidad del modelo</td></tr>
+    <tr><td>Respuestas muy lentas</td><td>Modelo en CPU o cola llena</td><td><code>ollama ps</code> (¿100 % GPU?), <code>nvidia-smi</code>; bajar modelo o contexto</td></tr>
+    <tr><td>La primera respuesta del día tarda</td><td>Modelo descargado de la GPU</td><td>Revisar <code>OLLAMA_KEEP_ALIVE</code></td></tr>
+    <tr><td>Cambié una variable en compose.yaml y no cambia nada</td><td>Variable persistente</td><td>Cambiarla en Panel de administración › Ajustes</td></tr>
+    <tr><td>Error 401 en la API</td><td>Clave incorrecta, caducada o grupo sin permiso</td><td>Crear otra clave; revisar el grupo API-Programación</td></tr>
+    <tr><td>Los documentos no se encuentran</td><td>Embeddings no configurados</td><td>Comprobar bge-m3 en Ajustes › Documentos; volver a indexar</td></tr>
+    <tr><td><code>nvidia-smi</code> falla tras actualizar</td><td>Driver nuevo sin reiniciar</td><td>Reiniciar en la ventana de mantenimiento</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ================================================================ -->
+<section id="c20">
+<h2><span class="num">20</span> Estado de verificación</h2>
+<p>Contrastado el 4 de diciembre de 2026. «Oficial» indica documentación o código del propio proyecto; «secundaria», fuentes técnicas de terceros.</p>
+<table>
+  <thead><tr><th>Elemento</th><th>Estado</th><th>Fuente</th></tr></thead>
+  <tbody>
+    <tr><td>Instalación de Ollama con install.sh, servicio systemd, actualización con el mismo script</td><td>Verificado (oficial)</td><td>docs.ollama.com</td></tr>
+    <tr><td>Variables del servicio; escucha en 127.0.0.1:11434; NUM_PARALLEL = 1 por defecto en NVIDIA</td><td>Verificado (oficial)</td><td>docs.ollama.com/faq</td></tr>
+    <tr><td>KV_CACHE_TYPE q8_0 ≈ mitad de memoria; requiere Flash Attention</td><td>Verificado (oficial)</td><td>docs.ollama.com/faq</td></tr>
+    <tr><td>Contexto por defecto según VRAM</td><td>Verificado (oficial)</td><td>docs.ollama.com/context-length</td></tr>
+    <tr><td>Tamaños: qwen3.5:4b 3,3 GB · 9b 6,6 GB · qwen3.8:27b 18 GB · qwen3.6:35b-a3b 23 GB · bge-m3 1,2 GB</td><td>Verificado (oficial)</td><td>ollama.com/library</td></tr>
+    <tr><td>Driver con <code>ubuntu-drivers --gpgpu install</code></td><td>Verificado (oficial)</td><td>documentation.ubuntu.com</td></tr>
+    <tr><td>Open WebUI v0.13.5 publicada el 25/11/2026</td><td>Verificado (oficial)</td><td>github.com/open-webui/open-webui/releases</td></tr>
+    <tr><td>HOST/PORT respetados por el arranque; ADMIN_CHAT_ACCESS y ADMIN_EXPORT activos por defecto; ENABLE_API_KEYS desactivado por defecto; JWT_EXPIRES_IN 4w por defecto; telemetría desactivada en la imagen</td><td>Verificado (código fuente v0.13.5)</td><td>github.com/open-webui/open-webui</td></tr>
+    <tr><td>API compatible con OpenAI en <code>/api/chat/completions</code> y <code>/api/models</code></td><td>Verificado (código fuente v0.13.5)</td><td>github.com/open-webui/open-webui</td></tr>
+    <tr><td>WEBUI_ADMIN_EMAIL/PASSWORD crea el administrador y cierra el registro; variables persistentes</td><td>Verificado (oficial)</td><td>docs.openwebui.com</td></tr>
+    <tr><td>Licencia de marca de Open WebUI (más de 50 usuarios)</td><td>Verificado (oficial)</td><td>docs.openwebui.com/license</td></tr>
+    <tr><td>Restricción de rutas de claves API: ubicación exacta en el panel</td><td>Comprobar en el equipo</td><td>Panel de administración</td></tr>
+    <tr><td>Verificación en dos pasos para administradores</td><td>Comprobar en la versión instalada</td><td>Panel de administración</td></tr>
+    <tr><td>Paquetes docker.io y docker-compose-v2 en 24.04</td><td>Comprobar</td><td><code>apt policy docker-compose-v2</code></td></tr>
+    <tr><td>Hermes: instalación, endpoint de Ollama, 64k de contexto, backend local por defecto</td><td>Verificado (oficial)</td><td>hermes-agent.nousresearch.com; docs.ollama.com/integrations/hermes</td></tr>
+    <tr><td>Ómnibus de IA: alto riesgo del Anexo III desde el 2/12/2027</td><td>Verificado (secundaria, varias)</td><td>Capítulo 21</td></tr>
+    <tr><td>Latxa 3.1 8B: resultados frente a Llama 3.1</td><td>Verificado (ficha del modelo)</td><td>huggingface.co/HiTZ</td></tr>
+    <tr><td>Calidad de Qwen en euskera para vuestro uso</td><td>No verificado</td><td>Prueba del capítulo 16</td></tr>
+    <tr><td>Rendimiento con vuestro hardware y usuarios</td><td>No verificable sin el equipo</td><td>Prueba del capítulo 14</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ================================================================ -->
+<section id="c21">
+<h2><span class="num">21</span> Fuentes</h2>
+<ul class="fuentes">
+  <li><strong>Ollama:</strong> docs.ollama.com/faq · docs.ollama.com/context-length · docs.ollama.com/integrations/hermes · ollama.com/library/qwen3.8 · ollama.com/library/qwen3.6 · ollama.com/library/qwen3.5</li>
+  <li><strong>Open WebUI:</strong> docs.openwebui.com/reference/env-configuration · docs.openwebui.com/features/authentication-access/rbac/roles · docs.openwebui.com/security · docs.openwebui.com/tutorials/maintenance/offline-mode · docs.openwebui.com/license · github.com/open-webui/open-webui (código y versiones)</li>
+  <li><strong>Hermes Agent:</strong> hermes-agent.nousresearch.com/docs (configuración, seguridad, servidor de API, Open WebUI, Ollama local)</li>
+  <li><strong>Euskera:</strong> huggingface.co/HiTZ/Latxa-Llama-3.1-8B-Instruct · xezpeleta.github.io (Kimu, Latxa VL, EvalEU) · itzune.eus/evaleu</li>
+  <li><strong>Reglamento de IA:</strong> Ómnibus Digital sobre IA (DOUE, julio de 2026); resúmenes de Cuatrecasas, Lewis Silkin y Taylor Wessing</li>
+  <li><strong>Ubuntu y NVIDIA:</strong> documentation.ubuntu.com (NVIDIA drivers) · docs.nvidia.com (instalación en Ubuntu)</li>
+  <li><strong>Equipos cliente:</strong> learn.microsoft.com (distribución de certificados por directiva de grupo; directivas de Edge) · support.google.com/chrome/a (directivas de Chrome y certificados en Google Admin) · mozilla.github.io/policy-templates (Firefox)</li>
+</ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="c22">
+<h2><span class="num">22</span> Plan de implantación</h2>
+<table class="lista-control">
+  <thead><tr><th></th><th>Paso</th><th>Quién</th></tr></thead>
+  <tbody>
+    <tr><td>☐</td><td>Confirmar hardware real: GPU y VRAM, RAM, disco, fuente</td><td>TIC</td></tr>
+    <tr><td>☐</td><td>Reunir los datos del capítulo 3 (IP, DNS, subredes)</td><td>TIC + red</td></tr>
+    <tr><td>☐</td><td>Reunión con el DPD: base jurídica, información a familias, conservación, acceso a chats</td><td>Dirección</td></tr>
+    <tr><td>☐</td><td>Instalación, fases 1 a 7 (capítulos 4 a 10)</td><td>TIC</td></tr>
+    <tr><td>☐</td><td>Configuración de HarrobIA (capítulo 11)</td><td>TIC</td></tr>
+    <tr><td>☐</td><td>Certificado y accesos en los equipos de aula (capítulo 12)</td><td>TIC</td></tr>
+    <tr><td>☐</td><td>Copias automáticas y primera restauración de prueba</td><td>TIC</td></tr>
+    <tr><td>☐</td><td>Prueba de carga y piloto con 3–4 docentes</td><td>TIC + docentes</td></tr>
+    <tr><td>☐</td><td>Prueba de euskera: Qwen frente a modelos vascos</td><td>Dpto. de euskera</td></tr>
+    <tr><td>☐</td><td>Normas de uso aprobadas y comunicadas</td><td>Dirección + claustro</td></tr>
+    <tr><td>☐</td><td>Apertura al alumnado por grupos</td><td>Dirección</td></tr>
+    <tr><td>☐</td><td>API para los ciclos de informática</td><td>TIC + departamento</td></tr>
+    <tr><td>☐</td><td>Valorar Hermes Agent para el equipo TIC</td><td>TIC</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ================================================================ -->
+<section id="anexos">
+<h2>Anexo A · Ficheros del repositorio</h2>
+<p>Todo está en <a href="https://github.com/igorhermoso1/Harrob-IA">github.com/igorhermoso1/Harrob-IA</a>. Cada fichero indica en su cabecera dónde se coloca en el servidor.</p>
+<table>
+  <thead><tr><th>Fichero</th><th>Destino</th><th>Capítulo</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/sshd-harrobia.conf">servidor/sshd-harrobia.conf</a></td><td><code>/etc/ssh/sshd_config.d/10-harrobia.conf</code></td><td>4.4</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/ollama-harrobia.conf">servidor/ollama-harrobia.conf</a></td><td><code>/etc/systemd/system/ollama.service.d/harrobia.conf</code></td><td>6.2</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/compose.yaml">servidor/compose.yaml</a></td><td><code>/opt/harrobia/compose.yaml</code></td><td>8.2</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/env.example">servidor/env.example</a></td><td><code>/opt/harrobia/.env</code> (rellenado, permisos 600)</td><td>8.2</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/Caddyfile">servidor/Caddyfile</a></td><td><code>/etc/caddy/Caddyfile</code></td><td>9.2</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/instruccion-sistema.txt">servidor/instruccion-sistema.txt</a></td><td>Modelo HarrobIA en el Área de trabajo</td><td>11.3</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/harrobia-backup.sh">servidor/harrobia-backup.sh</a></td><td><code>/usr/local/sbin/harrobia-backup.sh</code></td><td>13</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/servidor/harrobia-carga.py">servidor/harrobia-carga.py</a></td><td><code>/usr/local/bin/harrobia-carga</code></td><td>14</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/clientes/instalar-certificado.ps1">clientes/instalar-certificado.ps1</a></td><td>Equipos Windows sin dominio</td><td>12.1</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/clientes/harrobia_cliente.py">clientes/harrobia_cliente.py</a></td><td>Equipos del alumnado de programación</td><td>12.4</td></tr>
+    <tr><td><a href="https://github.com/igorhermoso1/Harrob-IA/blob/main/BITACORA.md">BITACORA.md</a></td><td>Registro del proyecto</td><td>Todos</td></tr>
+  </tbody>
+</table>
+
+<h2>Anexo B · Historial de versiones</h2>
+<table>
+  <thead><tr><th>Versión</th><th>Fecha</th><th>Cambios principales</th></tr></thead>
+  <tbody>
+    <tr><td>3.0</td><td>04/12/2026</td><td>Nueva Fase 9 de acceso desde las aulas (certificados por GPO, Linux, Chromebook; equipos compartidos; API para programación). Sesiones de 8 h y cookies seguras. Capítulo «Antes de empezar». Ficheros de configuración descargables desde el repositorio. Copia con comprobación y envío al NAS. Orientación de compra de GPU. Open WebUI v0.13.5 y tamaños de modelos actualizados. Publicación como plataforma web con PDF.</td></tr>
+    <tr><td>2.0</td><td>03/12/2026</td><td>Administrador por variables de entorno; variables persistentes; paralelismo y caché de Ollama; embeddings bge-m3 y modo sin conexión; HTTPS con Caddy; copias con retención; prueba de carga y piloto; RGPD y Reglamento de IA; euskera; Hermes fuera del servidor.</td></tr>
+    <tr><td>1.0</td><td>—</td><td>Primera versión de trabajo.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<footer class="pie">
+  <img src="assets/img/certificaciones.png" alt="Certificaciones AENOR ER e IQNet" width="176" height="90">
+  <p>HarrobIA · Guía de despliegue v3.0 · Equipo TIC de Harrobia Ikastola<br>Harrobi Plaza, 4 · 48003 Bilbo (Bizkaia) · <a href="https://harrobia.net/">harrobia.net</a></p>
+</footer>
+</main>
+</div>
+
+<a class="arriba" href="#inicio" aria-label="Volver arriba">↑</a>
+<script src="assets/js/guia.js"></script>
+</body>
+</html>

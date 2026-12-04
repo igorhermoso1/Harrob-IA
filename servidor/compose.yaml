@@ -1,0 +1,53 @@
+# HarrobIA · Open WebUI
+# Ruta en el servidor: /opt/harrobia/compose.yaml
+# Antes del primer arranque, sustituye el nombre DNS de ejemplo por el real (manual, 8.2).
+# Muchas de estas variables solo se leen en el primer arranque (PersistentConfig);
+# después se cambian en Panel de administración > Ajustes.
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:${OWUI_VERSION}
+    container_name: harrobia-webui
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Red: solo localhost; Caddy es la única puerta de entrada
+      HOST: "127.0.0.1"
+      PORT: "8080"
+      WEBUI_NAME: "HarrobIA"
+      WEBUI_URL: "https://harrobia.CENTRO.eus"
+      CORS_ALLOW_ORIGIN: "https://harrobia.CENTRO.eus"
+      WEBUI_SESSION_COOKIE_SECURE: "true"
+      WEBUI_AUTH_COOKIE_SECURE: "true"
+      # Sesiones cortas: los PC de aula son compartidos
+      JWT_EXPIRES_IN: "8h"
+
+      # Motor
+      OLLAMA_BASE_URL: "http://127.0.0.1:11434"
+      ENABLE_OPENAI_API: "false"
+
+      # Cuentas y privacidad
+      ENABLE_SIGNUP: "false"
+      DEFAULT_USER_ROLE: "pending"
+      ENABLE_ADMIN_CHAT_ACCESS: "false"
+      ENABLE_ADMIN_EXPORT: "false"
+      ENABLE_COMMUNITY_SHARING: "false"
+      ENABLE_WEB_SEARCH: "false"
+
+      # Acceso por API (alumnado de programación). Se activa por grupo en el panel.
+      ENABLE_API_KEYS: "true"
+      USER_PERMISSIONS_FEATURES_API_KEYS: "false"
+
+      # Documentos (RAG) con embeddings locales
+      RAG_EMBEDDING_ENGINE: "ollama"
+      RAG_EMBEDDING_MODEL: "bge-m3"
+      RAG_OLLAMA_BASE_URL: "http://127.0.0.1:11434"
+
+      # Sin conexiones hacia internet
+      OFFLINE_MODE: "true"
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+      SCARF_NO_ANALYTICS: "true"
+    volumes:
+      - ./data:/app/backend/data

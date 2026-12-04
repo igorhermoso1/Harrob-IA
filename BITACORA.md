@@ -103,3 +103,7 @@ Registro cronológico del proyecto. Cada entrada anota qué se hizo, qué se dec
 ### 2026-12-04 · Revisión de estilo de la web y del PDF
 **Qué:** Se retira el botón «Repositorio» de la cabecera. Se reescriben en registro técnico neutro los párrafos con tono coloquial (presentación del manual, leyenda de avisos, alternativas, Fase 9, API, euskera, Hermes).
 **Resultado / comprobación:** PDF regenerado desde la web.
+
+### 2026-12-04 · Barras de desplazamiento con la identidad del centro
+**Qué:** Barras de desplazamiento en rojo corporativo; el tirador es el cubo rojo del logotipo, girado unos grados.
+**Resultado / comprobación:** Revisado en Chromium (página e índice lateral). Chrome, Edge y Safari muestran el cubo; Firefox solo admite colores y muestra el tirador rojo liso. No afecta al PDF.
